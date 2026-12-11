@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>曙光出單</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="曙光出單"><link rel="apple-touch-icon" href="../icon.png"><meta name="theme-color" content="#1B3742">
+<style>
+:root{--n:#17495A;--o:#E8702A}
+*{box-sizing:border-box}
+body{font-family:-apple-system,"Noto Sans TC",sans-serif;margin:0;background:#F3F5F7;color:#111;font-size:16px}
+header{background:var(--n);color:#fff;padding:10px 12px;position:sticky;top:0;z-index:5}
+.tabs{display:flex;gap:6px}.tabs button{flex:1;padding:10px 4px;font-size:15px;border:0;border-radius:8px;background:#ffffff26;color:#fff;font-weight:700}
+.tabs button.on{background:#fff;color:var(--n)}
+header small{display:block;font-size:12px;opacity:.85;margin-top:6px}
+.card{background:#fff;margin:10px 12px;border-radius:10px;padding:12px 14px;box-shadow:0 1px 2px #0001}
+h3{margin:0 0 8px;color:var(--n);font-size:16px;border-left:4px solid var(--o);padding-left:8px}
+label{display:block;font-size:13px;color:#555;margin:8px 0 3px}
+input,select,textarea{width:100%;font-size:16px;padding:10px;border:1px solid #ccd;border-radius:8px;background:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{margin:0;border:1px solid #ccd;border-radius:18px;padding:7px 12px;font-size:15px;color:#111;background:#fff}
+.chips input{display:none}.chips label:has(input:checked){background:var(--n);color:#fff;border-color:var(--n)}
+.blk{border:1px dashed #bbc;border-radius:8px;padding:8px;margin-bottom:8px}
+.btn{display:block;width:100%;padding:14px;font-size:17px;font-weight:700;border:0;border-radius:10px;margin-top:10px}
+.pri{background:var(--o);color:#fff}.sec{background:#E6ECEF;color:var(--n)}
+canvas{width:100%;height:120px;border:2px dashed var(--n);border-radius:8px;background:#fff;touch-action:manipulation;cursor:pointer}canvas.done{border-style:solid}#sp{display:none;position:fixed;inset:0;z-index:50;background:#222}#spIn{position:absolute;left:0;top:0;background:#fff;display:flex;flex-direction:column;transform-origin:0 0}#spBar{display:flex;gap:8px;align-items:center;padding:6px 10px;background:var(--n);color:#fff}#spBar b{flex:1;font-size:17px}#spBar button{border:0;border-radius:8px;padding:9px 16px;font-size:16px;font-weight:700}#spX{background:#ffffff33;color:#fff}#spCl{background:#E6ECEF;color:var(--n)}#spOk{background:var(--o);color:#fff}#spWrap{flex:1;position:relative}#spC{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;touch-action:none;cursor:crosshair}#spLine{position:absolute;left:6%;right:6%;bottom:26%;border-bottom:2px dashed #bbb;pointer-events:none}#spHint{position:absolute;left:0;right:0;top:40%;text-align:center;color:#ccc;font-size:26px;pointer-events:none}
+.agree{background:#FFF4EC;border-left:4px solid var(--o);padding:8px;font-size:14px}
+.req::after{content:" *";color:#C0392B}
+.tot{font-size:15px;line-height:1.7;text-align:right}.tot b{font-size:19px;color:var(--o)}
+#msg{margin:10px 12px 40px;font-size:15px}
+.hint{font-size:12px;color:#888}
+
+.inner{border:2px solid var(--o)}.inner h3 small{font-size:12px;color:#C0392B;font-weight:400}
+[data-m]{display:none}body.plan [data-m~=plan],body.work [data-m~=work]{display:block}
+</style></head><body class="plan"><script>
+/* google.script.run 改成呼叫 Apps Script API；getBase 的結果存在手機，下次打開先用 */
+var API_URL="https://script.google.com/macros/s/AKfycbwtMkwbefstYHGomPgZr9sIZxf9DbZVKWDk3C69pF2WcnNDMoiMLa7NZcrYKKYYtg24/exec",USE_PIN=false,PK="dawnChudanPin",BK="dawnChudanBase",PINQ=null;
+function qpin(){try{return localStorage.getItem(PK)||""}catch(e){return ""}}
+function askPin(msg){if(PINQ)return PINQ;PINQ=new Promise(function(res){var d=document.createElement("div");
+ d.style.cssText="position:fixed;inset:0;z-index:999;background:rgba(14,28,34,.75);display:grid;place-items:center;padding:20px";
+ d.innerHTML='<form style="background:#fff;color:#16303A;border-radius:16px;padding:22px;width:min(340px,100%);font:17px sans-serif"><b style="font-size:20px">出單密碼</b>'+(msg?'<p style="color:#B7471A;margin:8px 0 0">'+msg+'</p>':'')+'<input type="password" inputmode="numeric" autocomplete="off" style="width:100%;margin:14px 0;font-size:18px;padding:12px;border:2px solid #D9E3E5;border-radius:10px;box-sizing:border-box"><button style="width:100%;padding:13px;border:0;border-radius:10px;background:#E8642A;color:#fff;font:inherit;font-weight:700">進入</button></form>';
+ document.body.appendChild(d);var f=d.querySelector("form"),i=d.querySelector("input");setTimeout(function(){i.focus()},50);
+ f.onsubmit=function(e){e.preventDefault();try{localStorage.setItem(PK,i.value.trim())}catch(x){}d.remove();PINQ=null;res()}});return PINQ}
+function callApi(k,a,tries){return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:k,args:a,pin:qpin()})})
+ .then(function(x){return x.json()},function(){throw new Error("連不上網路，請稍後再試")})
+ .then(function(j){if(j.ok){if(k==="getBase"){try{localStorage.setItem(BK,JSON.stringify(j.data))}catch(e){}}return j.data}
+  if(USE_PIN&&j.error==="密碼不對"&&tries<5)return askPin(qpin()?"密碼不對，請再輸入一次":"").then(function(){return callApi(k,a,tries+1)});throw new Error(j.error)})}
+var google={script:{get run(){var ok=function(){},fail=function(){};var r=new Proxy({},{get:function(_,k){
+ if(k==="withSuccessHandler")return function(f){ok=f;return r};
+ if(k==="withFailureHandler")return function(f){fail=f;return r};
+ return function(){callApi(k,[].slice.call(arguments),0).then(function(d){ok(d)},function(e){fail(e)})}}});return r}}};
+</script>
+<script>document.body.className=new URLSearchParams(location.search).get("mode")==="work"?"work":"plan"</script>
+<header><div class="tabs"><button id="t-plan" onclick="mode('plan')">① 施作計畫書<br><small style="margin:0">施作前</small></button>
+<button id="t-work" onclick="mode('work')">② 施工單<br><small style="margin:0">施作後・請款</small></button></div></header>
+
+<div class="card" style="border:2px solid var(--o)"><h3>從報價單帶入（新客戶有報價單點這裡）</h3>
+ <select id="報價帶入" onchange="pickQ(this.value)"><option value="">選報價單，客戶資料自動帶入…</option></select>
+ <div class="hint">客戶、電話、地址、施作項目金額、範圍、防治對象會自動填好，白蟻案連保固書一起帶。帶入後每一格都可以改。</div>
+</div>
+
+<div class="card"><h3>舊客戶（定期客戶點這裡）</h3>
+ <select id="舊客戶" onchange="pickCust()"><option value="">選舊客戶，資料自動帶入…</option></select>
+ <div class="hint">新客戶就不用選，直接往下填。送出後會自動記住，下次就能從這裡選。</div>
+</div>
+
+<div class="card"><h3>案件編號 <small style="font-weight:400;color:#888">（一般不用填）</small></h3>
+ <div class="row"><input id="預約編號" placeholder="空白就好，送出時自動給" value="">
+ <button class="btn sec" style="margin:0;flex:0 0 80px" onclick="load()">帶入</button></div>
+ <div class="hint">每一案一個號碼，系統自動給。只有兩種情況要動它：<br>① 客人從網路預約，有 R 開頭的預約編號 → 打進來按「帶入」。<br>② 單子要改，打原本的號碼重送，會蓋掉舊的那筆，不會重複記帳。</div>
+</div>
+
+<div class="card"><h3>客戶與地點</h3>
+ <label class="req">客戶名稱</label><input id="客戶名稱">
+ <div class="row"><div><label>聯絡人</label><input id="聯絡人"></div><div><label>電話</label><input id="電話" type="tel"></div></div>
+ <label class="req">施作地址</label><input id="地址">
+ <div data-m="plan"><div class="row"><div><label>面積（坪）</label><input id="面積" inputmode="decimal"></div>
+  <div><label>施作類型</label><select id="施作類型"><option>單次</option><option>定期（每月）</option><option>白蟻（保固3年）</option></select></div></div>
+ <label>範圍描述</label><input id="範圍" placeholder="例：廚房、用餐區、倉庫、後巷排水溝"></div>
+ <div data-m="work"><div class="row"><div><label>統一編號</label><input id="統編" inputmode="numeric"></div><div><label>發票抬頭</label><input id="抬頭"></div></div></div>
+</div>
+
+<div class="card"><h3>日期與人員</h3>
+ <div class="row"><div><label class="req">施作日期</label><input id="施作日期" type="date"></div>
+  <div data-m="plan"><label>預定時間</label><input id="時間" placeholder="14:00-16:00"></div>
+  <div data-m="work"><label>實際時間</label><input id="實際時間" placeholder="14:10-15:50"></div></div>
+ <div class="row"><div><label>專業技術人員</label><select id="專業技術人員"></select></div>
+  <div><label>施藥人員</label><select id="施藥人員"></select></div></div>
+</div>
+
+<!-- ① 計畫書 -->
+<div class="card" data-m="plan"><h3>防治對象與方法</h3>
+ <label>防治對象</label><div class="chips" id="防治對象"></div>
+ <label>施作方法</label><div class="chips" id="施作方法"></div>
+ <label>使用器具</label><div class="chips" id="器具"></div>
+</div>
+<div class="card" data-m="plan"><h3>預計使用藥劑</h3>
+ <div id="drugs"></div><button class="btn sec" onclick="addDrug('drugs',false)">＋ 再加一種藥劑</button>
+ <div class="hint">藥劑在「登錄表 › 藥劑清單」新增，許可證字號會自動帶出。</div>
+</div>
+<div class="card" data-m="plan"><h3>注意事項</h3>
+ <label>其他注意事項</label><input id="其他注意">
+</div>
+
+<!-- ② 施工單 -->
+<div class="card" data-m="work"><h3>施作項目及金額</h3>
+ <div id="items"></div><button class="btn sec" onclick="addItem()">＋ 再加一項</button>
+ <div class="row"><div><label>金額是</label><select id="稅別" onchange="calc()"><option value="含稅">含稅價</option><option value="未稅">未稅價（另加5%）</option><option value="免開">不開發票</option></select></div>
+  <div><label>發票（雲端發票）</label><select id="發票" onchange="inv()"><option>雲端發票－打統編</option><option>雲端發票－手機條碼載具</option><option>雲端發票－不用載具</option><option>不開發票</option></select></div></div>
+ <div id="載具框" style="display:none"><label class="req">手機條碼載具</label><input id="載具" placeholder="/ABC1234（斜線加 7 碼）" autocapitalize="characters" oninput="this.value=this.value.toUpperCase().replace(/\s/g,'')"></div>
+<div id="寄送框" style="display:none"><label>發票電子檔寄到哪（Email 或 LINE，可不填）</label><input id="發票寄送" placeholder="例：abc@gmail.com 或 LINE 名稱"></div>
+ <label id="開票框" style="font-size:15px;color:#111;margin-top:10px"><input type="checkbox" id="自動開票" checked style="width:auto;margin-right:6px">送出時直接開好發票（POSiCloud）</label>
+ <div class="hint">打統編：上面「統一編號」「發票抬頭」一定要填。送出後打統編的會跳出 A4 發票，按一下用 LINE 傳給客人。</div>
+ <div class="tot" id="tot"></div>
+</div>
+<div class="card" data-m="work"><h3>實際使用藥劑</h3>
+ <div id="wdrugs"></div><button class="btn sec" onclick="addDrug('wdrugs',true)">＋ 再加一種藥劑</button>
+ <div class="hint">批號、實際用量要填，每月申報會用到。</div>
+</div>
+<div class="card" data-m="work"><h3>施作結果與收款</h3>
+ <label>施作結果</label><select id="結果"><option>依計畫完成</option><option>部分完成</option></select>
+ <label>現場狀況／建議（可空白）</label><input id="狀況">
+ <label>下次施作／回訪日期（可空白）</label><input id="下次" type="date">
+ <div class="row"><div><label>付款方式</label><select id="付款方式"><option>現金</option><option>匯款</option><option>月結（併入請款單）</option></select></div>
+  <div><label>本次實收（元）</label><input id="實收" inputmode="numeric" placeholder="沒收就空白"></div></div>
+</div>
+
+<!-- ② 白蟻保固書（施工單送出時一起產出，保固書.gs） -->
+<div class="card" data-m="work"><h3>白蟻保固書</h3>
+ <label style="font-size:15px;color:#111"><input type="checkbox" id="開保固" onchange="WTM=true;wt()" style="width:auto;margin-right:6px">這案是白蟻工程，送出時一起產出保固書（3 年）</label>
+ <div id="保固框" style="display:none">
+  <label>對應報價單（選了自動帶入客戶、項目、金額、施作範圍）</label><select id="報價單" onchange="pickQ(this.value)"><option value="">選報價單…</option></select>
+  <label>施作項目</label><div class="chips" id="保固項目"></div>
+  <label class="req">施作範圍（保固以這欄為準，請寫清楚哪些區域）</label><textarea id="保固範圍" rows="5" style="font-family:inherit"></textarea>
+  <label>特別約定（可空白，例：漏水未修繕不保固）</label><textarea id="特別約定" rows="2" style="font-family:inherit"></textarea>
+  <div class="row"><div><label>保固起算日</label><input id="保固起" type="date"></div><div><label>保固到期日</label><input id="保固迄" type="date"></div></div>
+  <div class="hint">兩格空白＝從施作日期起算 3 年。要改才填。</div>
+  <label>保固內容（一行一條，這張可以改）</label><textarea id="條款保固" rows="4" style="font-family:inherit"></textarea>
+  <label>不在保固範圍（一行一條，這張可以改）</label><textarea id="條款不保固" rows="4" style="font-family:inherit"></textarea>
+  <button class="btn sec" onclick="termsReset()">條款改回公司標準版</button>
+  <button class="btn sec" onclick="wPreview()">預覽保固書（先看再送出）</button>
+  <button class="btn sec" id="wRedo" style="display:none" onclick="wRedo()">改好了，只重新產出保固書</button>
+  <div class="hint">保固書會另外存一份到公司雲端，並記到「白蟻保固登錄」。送出後發現要改：直接改上面的欄位，再按「只重新產出保固書」，舊的那份會標「（已更正）」。</div>
+ </div>
+</div>
+
+<!-- ② 施作回報（公司內部） -->
+<div class="card inner" data-m="work"><h3>施作回報 <small>公司內部・不會印在客戶的單上</small></h3>
+ <div class="row"><div><label class="req">案源</label><select id="案源"><option value="">選擇…</option>
+  <option>自開發</option><option>BNI</option><option>設計師</option><option>清潔轉介</option><option>舊客介紹</option><option>網路</option><option>回購續約</option></select></div>
+  <div><label>業務（誰接的案）</label><select id="業務"></select></div></div>
+ <label class="req">施作人員（今天有出工的都勾）</label><div class="chips" id="施作人員"></div>
+ <label>藥劑材料費（元，這案用掉的藥和材料）</label><input id="材料費" inputmode="numeric" placeholder="例：400">
+ <label>代墊／雜支（有人先自己付錢才填）</label><div id="advs"></div>
+ <button class="btn sec" onclick="addAdv()">＋ 加一筆代墊</button>
+ <label>備註</label><input id="備註" placeholder="例：客人說下個月再約、停車費另計">
+</div>
+
+<div class="card"><h3>簽名</h3>
+ <div data-m="plan"><p class="agree">請把手機交給客戶：「本人已收到本計畫書並經業者充分告知內容（含預防中毒及注意事項），同意依本計畫內容施作。」<b>客戶簽了才可以施作。</b></p></div>
+ <div data-m="work"><p class="agree">請客戶確認：「上列項目已施作完成，金額無誤。」</p></div>
+ <label class="req">客戶簽名</label><canvas id="c1"></canvas><button class="btn sec" onclick="clr('c1')">重簽</button>
+ <label class="req" id="l2">專業技術人員簽名</label><canvas id="c2"></canvas><button class="btn sec" onclick="clr('c2')">重簽</button>
+</div>
+
+<div class="card"><button class="btn pri" id="go" onclick="send()">送出並產生 PDF</button>
+ <button class="btn sec" id="share" style="display:none" onclick="share()">用 LINE 傳 PDF 給客戶</button>
+ <button class="btn pri" id="share3" style="display:none" onclick="shareInv()">用 LINE 傳「發票」給客人</button>
+ <button class="btn sec" id="share2" style="display:none" onclick="share(WPDF)">用 LINE 傳「白蟻保固書」給客戶</button>
+ <button class="btn sec" id="next" style="display:none" onclick="toWork()">施作完了 → 開施工單</button>
+ <div class="hint">送出後 PDF 自動存到公司雲端，公司留一份；用 LINE 傳給客戶一份。</div></div>
+<div id="msg"></div>
+<div class="card" id="批次框" style="display:none"><h3>發票批次檔（自動開失敗時用）</h3>
+ <div class="hint">按下面的鈕，把沒開成功的發票做成 Excel 寄到你的信箱；進 POSiCloud「批次上傳」上傳就開好了。</div>
+ <button class="btn sec" id="invBtn" onclick="invExport()">寄發票批次檔給我</button></div>
+<div id="wbox" style="display:none;position:fixed;inset:0;background:#000a;z-index:20;padding:10px">
+ <div style="background:#fff;border-radius:10px;height:100%;display:flex;flex-direction:column">
+  <button class="btn sec" style="margin:0;border-radius:10px 10px 0 0" onclick="$('wbox').style.display='none'">✕ 關閉預覽（要改就關掉回去改）</button>
+  <iframe id="wframe" style="flex:1;border:0;width:100%"></iframe></div></div>
+
+<script>const BOOT=(function(){try{return JSON.parse(localStorage.getItem("dawnChudanBase")||"null")}catch(e){return null}})();(function(){var id=new URLSearchParams(location.search).get("id");if(id)document.getElementById("預約編號").value=id})();</script>
+<script>
+const PESTS=['蟑螂','螞蟻','老鼠','白蟻','臭蟲','蚊子','蒼蠅','跳蚤','其他'];
+const METHODS=['殘效噴灑','餌劑','粉劑','熱煙霧／冷霧','鑽孔注藥','土壤處理','白蟻餌站','誘餌盒／捕鼠器','孔洞封堵'];
+const TOOLS=['電動噴霧機','手壓噴霧器','熱煙霧機','鑽孔注藥機','餌劑槍'];
+let INV=null,DRUGS=[],STAFF=[],CUST=[],QUOTES=[],QSEL='',TERMS={cover:[],exclude:[]},WPDF=null,WTM=false,PDF=null,M=document.body.className;
+const $=id=>document.getElementById(id), say=t=>$('msg').textContent=t;
+function chips(id,list){$(id).innerHTML=list.map(x=>`<label><input type=checkbox value="${x}">${x}</label>`).join('')}
+const picked=id=>[...$(id).querySelectorAll('input:checked')].map(x=>x.value);
+chips('防治對象',PESTS);chips('施作方法',METHODS);chips('器具',TOOLS);
+const WITEMS=['已發生白蟻處理','裝潢前預防處理','土壤處理','木作處理','白蟻餌站'];chips('保固項目',WITEMS);
+$('施作日期').value=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+
+function mode(m){M=m;document.body.className=m;$('t-plan').classList.toggle('on',m==='plan');$('t-work').classList.toggle('on',m==='work');
+ $('l2').textContent=m==='plan'?'專業技術人員簽名':'施作人員簽名';
+ if(m==='work'&&$('施作人員').children.length)crew();
+ $('go').disabled=false;$('go').textContent='送出並產生 PDF';$('share').style.display='none';$('share2').style.display='none';$('share3').style.display='none';INV=null;if($('share4'))$('share4').style.display='none';$('wRedo').style.display='none';WPDF=null;$('next').style.display='none';
+ clr('c1');clr('c2');say('');scrollTo(0,0)}
+
+function addDrug(box,work){const d=document.createElement('div');d.className='blk';
+ const f=work?[['品名','品名'],['許可證','許可證字號'],['批號','批號'],['用量','實際用量']]:[['品名','品名'],['許可證','許可證字號'],['劑型','劑型'],['稀釋','稀釋倍數'],['用量','預計用量']];
+ d.innerHTML=`<select onchange="fill(this)">${drugOpts()}</select>
+ <div class=row style="flex-wrap:wrap">${f.map(([k,l])=>`<div style="flex:1 1 45%"><label>${l}</label><input class=${k}></div>`).join('')}</div>`;
+ $(box).appendChild(d);return d}
+function fill(s){const x=DRUGS[s.value],b=s.parentNode;if(!x)return;const set=(c,v)=>{const e=b.querySelector('.'+c);if(e)e.value=v||''};
+ set('品名',x['藥劑品名']);set('許可證',x['環境用藥許可證字號']);set('劑型',x['劑型']);set('稀釋',x['常用稀釋倍數'])}
+const grab=(box,keys)=>[...$(box).querySelectorAll('.blk')].map(b=>Object.fromEntries(keys.map(k=>[k,(b.querySelector('.'+k)||{value:''}).value.trim()]))).filter(x=>x.品名||x.名稱);
+
+function addItem(){const d=document.createElement('div');d.className='blk';
+ d.innerHTML=`<label>項目／說明</label><input class=名稱 placeholder="例：居家除蟑（一次）">
+ <div class=row><div><label>數量</label><input class=數量 value=1 inputmode=decimal oninput=calc()></div><div><label>單位</label><input class=單位 value=式></div>
+ <div><label>單價</label><input class=單價 inputmode=numeric oninput=calc()></div></div>`;$('items').appendChild(d)}
+function inv(){$('開票框').style.display=v('發票')==='不開發票'?'none':'block';$('載具框').style.display=v('發票').indexOf('手機條碼')>=0?'block':'none';$('寄送框').style.display=v('發票').indexOf('不用載具')>=0?'block':'none';if(v('發票')==='不開發票')$('稅別').value='免開';calc()}
+function calc(){const it=grab('items',['名稱','數量','單位','單價']).map(x=>({...x,金額:Math.round((+x.數量||0)*(+x.單價||0))}));
+ if(!WTM&&it.some(x=>/白蟻/.test(x.名稱))&&!$('開保固').checked){$('開保固').checked=true;wt()}
+ const s=it.reduce((a,x)=>a+x.金額,0),t=$('稅別').value;let 未稅,稅額,合計;
+ if(t==='含稅'){合計=s;未稅=Math.round(s/1.05);稅額=合計-未稅}else if(t==='未稅'){未稅=s;稅額=Math.round(s*0.05);合計=未稅+稅額}else{未稅=s;稅額=0;合計=s}
+ $('tot').innerHTML=`未稅 ${未稅}　稅 ${稅額}<br>合計 <b>${合計}</b> 元`;return{it,未稅,稅額,合計}}
+
+function addAdv(){const d=document.createElement('div');d.className='blk';
+ d.innerHTML=`<div class=row><div><label>誰付</label><select class=誰付><option value="">選擇…</option>${STAFF.map(s=>`<option>${s}</option>`).join('')}<option>公司</option></select></div>
+ <div><label>金額</label><input class=金額 inputmode=numeric></div></div><label>買什麼</label><input class=買什麼 placeholder="例：五金、停車費、油錢">`;
+ $('advs').appendChild(d)}
+function crew(){const a=[$('專業技術人員').value,$('施藥人員').value];$('施作人員').querySelectorAll('input').forEach(i=>{if(a.includes(i.value))i.checked=true})}
+function opt(sel,role,list){$(sel).innerHTML='<option value="">選擇…</option>'+list.map(s=>`<option ${s['角色']===role?'selected':''}>${s['姓名']}</option>`).join('')}
+/* 12/11 加速：畫面先建好（ui 只跑一次），資料到了再填（fillData 可重跑：快取先填、背景讀到最新再填一次，已選的保留） */
+let READY=false,CASE=null;
+const drugOpts=()=>'<option value="">選藥劑…</option>'+DRUGS.map((x,i)=>`<option value=${i}>${x['藥劑品名']}</option>`).join('')+'<option value="">其他（手打）</option>';
+function keepSel(sel,html){const o=sel.value?sel.options[sel.selectedIndex].text:'';sel.innerHTML=html;if(o)[...sel.options].forEach(x=>{if(x.text===o)x.selected=true})}
+function ui(){addDrug('drugs',false);addDrug('wdrugs',true);addItem();calc();addAdv();mode(M);READY=true}
+function fillData(r){if(!r)return;DRUGS=r.drugs||[];
+ const oc=CUST[$('舊客戶').value];CUST=(r.customers||[]).sort((a,b)=>String(b['最後施作日']).localeCompare(String(a['最後施作日'])));
+ $('舊客戶').innerHTML='<option value="">選舊客戶，資料自動帶入…</option>'+CUST.map((c,i)=>`<option value=${i}>${c['客戶名稱']}</option>`).join('');
+ if(oc){const i=CUST.findIndex(c=>c['客戶名稱']===oc['客戶名稱']);if(i>=0)$('舊客戶').value=i}
+ STAFF=(r.staff||[]).map(s=>s['姓名']);
+ ['專業技術人員','施藥人員'].forEach(k=>{const e=$(k),o=e.value;opt(k,k,r.staff||[]);if(o){if(![...e.options].some(x=>x.text===o))e.add(new Option(o,o));e.value=o}});
+ keepSel($('業務'),'<option value="">選擇…</option>'+STAFF.map(s=>`<option>${s}</option>`).join('')+'<option>其他</option>');
+ const ck=picked('施作人員');chips('施作人員',STAFF);$('施作人員').querySelectorAll('input').forEach(i=>{if(ck.includes(i.value))i.checked=true});
+ document.querySelectorAll('#advs .誰付').forEach(e=>keepSel(e,'<option value="">選擇…</option>'+STAFF.map(s=>`<option>${s}</option>`).join('')+'<option>公司</option>'));
+ document.querySelectorAll('#drugs .blk>select,#wdrugs .blk>select').forEach(e=>keepSel(e,drugOpts()));
+ const oq=QUOTES[QSEL];QUOTES=r.quotes||[];if(r.warrantyTerms&&!TERMS.cover.length){TERMS=r.warrantyTerms;termsReset()}
+ const qo=QUOTES.map((q,i)=>`<option value=${i}>${q.單號}｜${q.客戶名稱}｜${q.狀態||''}</option>`).join('');
+ $('報價帶入').innerHTML='<option value="">選報價單，客戶資料自動帶入…</option>'+qo+'<option value="">沒有報價單（手打）</option>';
+ $('報價單').innerHTML='<option value="">選報價單…</option>'+qo+'<option value="">沒有報價單（手打）</option>';QSEL='';
+ if(oq)markQ(oq.單號);else if(CASE&&CASE.plan&&CASE.plan.報價單號)markQ(CASE.plan.報價單號);
+ if(M==='work')crew()}
+function wt(){$('保固框').style.display=$('開保固').checked?'block':'none'}
+function termsReset(){$('條款保固').value=(TERMS.cover||[]).join('\n');$('條款不保固').value=(TERMS.exclude||[]).join('\n')}
+function wData(){const d={};['預約編號','客戶名稱','聯絡人','電話','地址','施作日期','專業技術人員','施藥人員'].forEach(k=>d[k]=v(k));
+ d.施作人員=picked('施作人員');d.實際藥劑=grab('wdrugs',['品名','許可證','批號','用量']);
+ const q=QUOTES[$('報價單').value];d.保固={報價單號:q?q.單號:'',項目:picked('保固項目'),範圍:v('保固範圍'),特別約定:v('特別約定'),
+  起:v('保固起'),迄:v('保固迄'),條款保固:v('條款保固'),條款不保固:v('條款不保固')};if(WPDF&&WPDF.編號)d.保固.編號=WPDF.編號;return d}
+function wPreview(){const d=wData();if(!d.保固.範圍){say('保固書的施作範圍還沒填');return}say('預覽產生中…');
+ google.script.run.withSuccessHandler(h=>{say('');$('wframe').srcdoc=h;$('wbox').style.display='block'}).withFailureHandler(e=>say('預覽失敗：'+e.message)).warrantyPreview(d)}
+function wRedo(){const d=wData();if(!d.保固.範圍){say('保固書的施作範圍還沒填');return}$('wRedo').disabled=true;say('重新產出保固書中…');
+ google.script.run.withSuccessHandler(r=>{$('wRedo').disabled=false;WPDF=r.保固;say('保固書已重新產出 ✓ '+r.保固.編號+'，保固到 '+r.保固.迄+'（舊的標「已更正」）');$('share2').style.display='block'})
+ .withFailureHandler(e=>{$('wRedo').disabled=false;say('失敗：'+e.message)}).submitWarranty(d)}
+/* 選報價單 → 帶入客戶與施作內容（計畫書、施工單、保固書共用，12/3） */
+function markQ(no){const i=QUOTES.findIndex(q=>q.單號===no);if(i<0)return;QSEL=String(i);$('報價帶入').value=QSEL;$('報價單').value=QSEL}
+function pickQ(i){const q=QUOTES[i];QSEL=q?String(i):'';$('報價帶入').value=QSEL;$('報價單').value=QSEL;if(!q)return;
+ if(!PDF)$('預約編號').value='';
+ const set=(id,x)=>{if($(id)&&x!=null&&x!=='')$(id).value=x};
+ $('客戶名稱').value=q.客戶名稱||'';$('電話').value=q.電話||'';$('地址').value=q.地址||'';$('聯絡人').value=/先生|小姐|太太|女士/.test(q.客戶名稱)?q.客戶名稱:'';
+ // 施作項目金額（0 元的「現場評估」「另行報價」不帶）
+ let it=q.項目.filter(x=>x.單價>0);if(!it.length)it=q.項目.filter(x=>!/另行報價/.test(x.名稱));
+ if(it.length){$('items').innerHTML='';it.forEach(x=>{addItem();const b=$('items').lastChild;b.querySelector('.名稱').value=x.名稱;b.querySelector('.數量').value=x.數量;b.querySelector('.單位').value=x.單位;b.querySelector('.單價').value=x.單價})}
+ $('稅別').value=q.稅別==='未稅'?'未稅':'含稅';calc();
+ // 計畫書：施作類型、範圍、防治對象、施作方法
+ set('施作類型',q.白蟻?'白蟻（保固3年）':q.項目.some(x=>x.每月)?'定期（每月）':'單次');
+ const rng=it.map(x=>(x.說明.split('\n')[0]||'').trim()).filter(x=>!/^(施工)?內容/.test(x)).map(x=>x.replace(/^(施工)?(範圍|區域|施工區域)(為|：|:)?/,'').replace(/。$/,'')).filter(Boolean);
+ set('範圍',rng.length?rng.join('；'):q.現場狀況);
+ const all=[q.現場狀況].concat(q.項目.map(x=>x.名稱+' '+x.說明)).join(' '),noT=all.replace(/白蟻/g,'');
+ const pest={'蟑螂':/蟑/.test(all),'螞蟻':/蟻/.test(noT),'老鼠':/鼠/.test(all),'白蟻':q.白蟻,'臭蟲':/臭蟲/.test(all),'蚊子':/蚊/.test(all),'蒼蠅':/蠅/.test(all),'跳蚤':/跳蚤/.test(all)};
+ const meth={'殘效噴灑':/噴/.test(all),'餌劑':/餌劑|膠餌/.test(all),'鑽孔注藥':/鑽孔|注射|灌注|注藥/.test(all),'土壤處理':/土壤/.test(all),'白蟻餌站':q.白蟻&&/餌站/.test(all),'誘餌盒／捕鼠器':/鼠板|鼠餌站|捕鼠|誘餌盒|黏鼠/.test(all),'孔洞封堵':/封堵|封除|封洞|洞穴/.test(all)};
+ const tick=(id,m)=>{if(Object.values(m).some(Boolean))$(id).querySelectorAll('input').forEach(x=>x.checked=!!m[x.value])};
+ tick('防治對象',pest);tick('施作方法',meth);
+ if(meth['鑽孔注藥'])$('器具').querySelectorAll('input').forEach(x=>{if(x.value==='鑽孔注藥機')x.checked=true});
+ // 報價單備註寫了施工日期時間（例：12/3號施工早上9點）→ 帶入（今天以後的才帶）
+ const dm=q.備註.match(/(\d{1,2})\s*[\/月]\s*(\d{1,2})/);
+ if(dm){const t=new Date(Date.now()+8*3600e3),y=t.getUTCFullYear(),pad=n=>('0'+n).slice(-2);let ds=`${y}-${pad(+dm[1])}-${pad(+dm[2])}`;
+  const today=t.toISOString().slice(0,10);if(ds<today&&+dm[1]<t.getUTCMonth()+1-6)ds=`${y+1}-${pad(+dm[1])}-${pad(+dm[2])}`;if(ds>=today)set('施作日期',ds)}
+ const tm=q.備註.match(/(早上|上午|中午|下午|晚上)?\s*(\d{1,2})\s*[點:：](\d{2})?/);
+ if(tm&&!/\//.test(tm[0])){let h=+tm[2];if(/下午|晚上/.test(tm[1]||'')&&h<12)h+=12;set('時間',('0'+h).slice(-2)+':'+(tm[3]||'00'))}
+ // 白蟻案：保固書一起帶
+ if(!q.白蟻&&$('開保固').checked){$('開保固').checked=false;wt()}
+ if(q.白蟻){$('開保固').checked=true;WTM=true;wt();
+  const lines=q.白蟻項目.map(x=>x.說明).join('\n').split('\n').map(x=>x.trim()).filter(x=>x&&!/清潔|養生紙|保護.*物品|不需要/.test(x));
+  $('保固範圍').value=(lines.length?lines:[q.現場狀況||'']).join('\n');$('特別約定').value=q.特別約定||'';
+  const w=q.現場狀況+' '+q.白蟻項目.map(x=>x.名稱+x.說明).join(' ');
+  const on={'已發生白蟻處理':!/預防/.test(w)||/導致白蟻|已有白蟻|蛀/.test(w),'裝潢前預防處理':/預防|裝潢前/.test(w),'土壤處理':/土壤/.test(w),'木作處理':/木|天花板|夾層|角材|門框/.test(w),'白蟻餌站':/餌站/.test(w)};
+  $('保固項目').querySelectorAll('input').forEach(x=>x.checked=!!on[x.value])}
+ // 對客戶名單：同名或同電話的舊客戶 → 用名單上的名稱，帶入發票資料（統編、抬頭、載具）
+ const dg=x=>String(x||'').replace(/\D/g,'').replace(/^0/,''),hit=CUST.filter(c=>c['客戶名稱']===q.客戶名稱||(dg(q.電話).length>=8&&dg(c['電話'])===dg(q.電話))),mc=hit.length===1?hit[0]:null;
+ if(mc){$('客戶名稱').value=mc['客戶名稱'];['統編','抬頭','案源','業務'].forEach(k=>set(k,mc[k]));if(!q.地址)set('地址',mc['地址']);
+  if(mc['發票']){set('發票',mc['發票']);const k=mc['載具']||'';if(k.indexOf('寄：')===0){set('發票寄送',k.slice(2));set('載具','')}else set('載具',k);inv()}}
+ say('已帶入報價單 '+q.單號+'（'+(mc?mc['客戶名稱']+'，舊客戶':q.客戶名稱)+'）✓ 客戶、項目金額、範圍都填好了，請確認日期和金額，要改直接改'+(q.白蟻?'；白蟻保固書也一起帶好了':''))}
+function apply(r){const b=Object.assign({},r.booking||{},r.plan||{});let n=0;if(b.報價單號&&QUOTES.length)markQ(b.報價單號);
+ for(const k in b){if($(k)&&b[k]&&k!=='預計藥劑'){$(k).value=k==='施作日期'?b[k].replace(/\//g,'-'):b[k];n++}}
+ if(r.booking&&r.booking.服務項目){const f=$('items').querySelector('.名稱');if(f&&!f.value)f.value=r.booking.服務項目}
+ if(r.plan&&r.plan.預計藥劑){$('wdrugs').innerHTML='';r.plan.預計藥劑.split('\n').forEach(l=>{const[a,b2]=l.split('／');const d=addDrug('wdrugs',true);d.querySelector('.品名').value=a||'';d.querySelector('.許可證').value=b2||''})}
+ if(M==='work')crew();
+ if(r.plan&&r.plan.已有施工單)say('⚠ 這案已經送過施工單，再送出會「更正」原本那筆（不會重複記帳）');
+ else if(n)say(r.plan?'已帶入預約與計畫書資料 ✓':'已帶入預約資料 ✓')}
+function load(){say('讀取中…');google.script.run.withSuccessHandler(r=>{CASE=r;(r.booking||r.plan)?apply(r):say('找不到這個預約編號')})
+ .withFailureHandler(e=>say(e.message)).getCase($('預約編號').value.trim())}
+const pads={};
+['c1','c2'].forEach(id=>{const c=$(id);let x,on=false;pads[id]=false;
+ const fit=()=>{c.width=c.clientWidth*2;c.height=c.clientHeight*2;x=c.getContext('2d');x.scale(2,2);x.lineWidth=2.2;x.lineCap='round';x.strokeStyle='#111'};fit();
+ const p=e=>{const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return[t.clientX-r.left,t.clientY-r.top]};
+ const s=e=>{if(!c.width)fit();on=true;pads[id]=true;const[a,b]=p(e);x.beginPath();x.moveTo(a,b);e.preventDefault()};
+ const m=e=>{if(!on)return;const[a,b]=p(e);x.lineTo(a,b);x.stroke();e.preventDefault()};
+ /* 12/11 改：小框不能直接簽，點了開全螢幕簽名板 */
+ c.addEventListener('click',()=>sigOpen(id));c.nextElementSibling.addEventListener('click',()=>sigOpen(id))});
+function clr(id){SIGS[id]='';pads[id]=false;sigShow(id)}
+/* 簽名（12/11）：點簽名框或重簽 → 全螢幕橫式簽名板；直拿手機時畫面轉 90 度，橫拿直接用；按完成回表單顯示縮圖。輸出裁掉空白、置中放進 1000x400 透明 PNG，PDF 簽名格照常 */const SIGS={c1:'',c2:''};let SP=null,SPK=[],SPR=false;(()=>{const d=document.createElement('div');d.id='sp';d.innerHTML='<div id=spIn><div id=spBar><b id=spT>簽名</b><button id=spX>取消</button><button id=spCl>清除</button><button id=spOk>完成</button></div><div id=spWrap><div id=spHint>請在這裡簽名</div><div id=spLine></div><canvas id=spC></canvas></div></div>';document.body.appendChild(d);$('spX').onclick=()=>sigClose(false);$('spCl').onclick=sigClear;$('spOk').onclick=()=>sigClose(true);const c=$('spC');let on=false;const s=e=>{e.preventDefault();on=true;SPK.push([spPt(e)]);$('spHint').style.display='none';spDraw()};const m=e=>{if(!on)return;e.preventDefault();const k=SPK[SPK.length-1],p=spPt(e),a=k[k.length-1],x=spCtx(),w=c.clientWidth,h=c.clientHeight;k.push(p);x.beginPath();x.moveTo(a[0]*w,a[1]*h);x.lineTo(p[0]*w,p[1]*h);x.stroke()};const u=()=>{on=false};c.addEventListener('touchstart',s,{passive:false});c.addEventListener('touchmove',m,{passive:false});c.addEventListener('touchend',u);c.addEventListener('touchcancel',u);c.addEventListener('mousedown',s);c.addEventListener('mousemove',m);addEventListener('mouseup',u);d.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});addEventListener('resize',()=>setTimeout(spLay,150));['c1','c2'].forEach(sigShow)})();function sigOpen(id){SP=id;SPK=[];$('spT').textContent=(id==='c1'?'客戶簽名':$('l2').textContent)+'　簽好按「完成」';$('sp').style.display='block';document.body.style.overflow='hidden';spLay()}function spLay(){if(!SP)return;const W=innerWidth,H=innerHeight,i=$('spIn');SPR=H>W;if(SPR){i.style.width=H+'px';i.style.height=W+'px';i.style.transform='translate('+W+'px,0) rotate(90deg)'}else{i.style.width=W+'px';i.style.height=H+'px';i.style.transform='none'}$('spHint').style.display=SPK.length?'none':'block';requestAnimationFrame(()=>{const c=$('spC'),d=devicePixelRatio||1;c.width=Math.round(c.clientWidth*d);c.height=Math.round(c.clientHeight*d);spDraw()})}function spCtx(){const c=$('spC'),x=c.getContext('2d'),d=devicePixelRatio||1;x.setTransform(d,0,0,d,0,0);x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';x.lineWidth=3.2;return x}function spDraw(){const c=$('spC'),x=spCtx(),w=c.clientWidth,h=c.clientHeight;x.clearRect(0,0,w,h);SPK.forEach(s=>{x.beginPath();s.forEach((p,i)=>i?x.lineTo(p[0]*w,p[1]*h):x.moveTo(p[0]*w,p[1]*h));if(s.length===1)x.lineTo(s[0][0]*w+.1,s[0][1]*h);x.stroke()})}function spPt(e){const c=$('spC'),w=c.clientWidth,h=c.clientHeight,t=e.touches?e.touches[0]:e,r=$('spWrap').getBoundingClientRect();let u,v;if(SPR){u=t.clientY-r.top;v=r.right-t.clientX}else{u=t.clientX-r.left;v=t.clientY-r.top}return[u/w,v/h]}function sigClear(){SPK=[];$('spHint').style.display='block';spDraw()}function spExport(){const c=$('spC'),w=c.clientWidth,h=c.clientHeight;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;SPK.forEach(s=>s.forEach(p=>{const a=p[0]*w,b=p[1]*h;x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b)}));const pad=12;x0-=pad;y0-=pad;x1+=pad;y1+=pad;const bw=Math.max(x1-x0,40),bh=Math.max(y1-y0,40),OW=1000,OH=400,k=Math.min(OW/bw,OH/bh);const o=document.createElement('canvas');o.width=OW;o.height=OH;const x=o.getContext('2d');x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';x.lineWidth=Math.max(4,Math.min(10,3.2*k));const ox=(OW-bw*k)/2-x0*k,oy=(OH-bh*k)/2-y0*k;SPK.forEach(s=>{x.beginPath();s.forEach((p,i)=>{const a=p[0]*w*k+ox,b=p[1]*h*k+oy;i?x.lineTo(a,b):x.moveTo(a,b)});if(s.length===1)x.lineTo(s[0][0]*w*k+ox+.1,s[0][1]*h*k+oy);x.stroke()});return o.toDataURL('image/png')}function sigClose(ok){if(ok){if(!SPK.length){$('spT').textContent='還沒簽名喔，簽好再按「完成」';return}SIGS[SP]=spExport();pads[SP]=true;sigShow(SP)}$('sp').style.display='none';document.body.style.overflow='';SP=null}function sigShow(id){const c=$(id);if(!c.clientWidth)return;c.width=c.clientWidth*2;c.height=c.clientHeight*2;const x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);c.classList.toggle('done',!!SIGS[id]);if(!SIGS[id]){x.fillStyle='#17495A';x.font='bold 34px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('✍ 點這裡簽名（手機會變橫的）',W/2,H/2);return}const im=new Image();im.onload=()=>{const k=Math.min(W/im.width,H/im.height);x.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k)};im.src=SIGS[id]}const sig=id=>SIGS[id]||'';/* 12/11 匯款帳號：施工單送出後多一顆，用 LINE 傳給客人 */let BANKT='';function showBank(t){if(!t)return;BANKT=t;let b=$('share4');if(!b){b=document.createElement('button');b.id='share4';b.className='btn sec';$('share3').after(b);b.onclick=async()=>{if(navigator.share){try{await navigator.share({text:BANKT})}catch(e){}}else say(BANKT)}}b.textContent='用 LINE 傳「匯款帳號」給客人';b.style.display='block'}
+const v=id=>$(id).value.trim();
+
+function send(){const d={};
+ ['預約編號','客戶名稱','聯絡人','電話','地址','施作日期','專業技術人員','施藥人員'].forEach(k=>d[k]=v(k));
+ d.報價單號=(QUOTES[QSEL]||{}).單號||'';d.客戶簽名=sig('c1');d.簽署時間=new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei'});
+ const miss=[];if(!d.客戶名稱)miss.push('客戶名稱');if(!d.地址)miss.push('施作地址');if(!d.施作日期)miss.push('施作日期');if(!d.客戶簽名)miss.push('客戶簽名');
+ let fn;
+ if(M==='plan'){['面積','施作類型','範圍','時間','其他注意'].forEach(k=>d[k]=v(k));
+  d.防治對象=picked('防治對象');d.施作方法=picked('施作方法');d.器具=picked('器具');
+  d.藥劑=grab('drugs',['品名','許可證','劑型','稀釋','用量']);d.專技簽名=sig('c2');
+  if(!d.藥劑.length)miss.push('藥劑');if(!d.專業技術人員)miss.push('專業技術人員');if(!d.專技簽名)miss.push('專技人員簽名');fn='submitPlan';
+ }else{['統編','抬頭','實際時間','發票','載具','付款方式','實收'].forEach(k=>d[k]=v(k));if(d.發票.indexOf('手機條碼')<0)d.載具='';if(d.發票.indexOf('不用載具')>=0&&v('發票寄送'))d.載具='寄：'+v('發票寄送');
+  const c=calc();d.項目=c.it;d.未稅=c.未稅;d.稅額=c.稅額;d.合計=c.合計;if($('稅別').value==='免開')d.發票='不開發票';
+  d.自動開票=$('自動開票').checked&&v('發票')!=='不開發票';d.稅別=$('稅別').value;d.實際藥劑=grab('wdrugs',['品名','許可證','批號','用量']);d.結果=v('結果')+(v('狀況')?'：'+v('狀況'):'');d.下次=v('下次');d.師傅簽名=sig('c2');
+  ['案源','業務','材料費','備註'].forEach(k=>d[k]=v(k));d.施作人員=picked('施作人員');
+  d.代墊=[...$('advs').querySelectorAll('.blk')].map(b=>({誰付:b.querySelector('.誰付').value,金額:b.querySelector('.金額').value.trim(),買什麼:b.querySelector('.買什麼').value.trim()}));
+  if(d.發票.indexOf('統編')>=0){if(!/^\d{8}$/.test(d.統編))miss.push('統一編號（8碼）');if(!d.抬頭)miss.push('發票抬頭')}
+  if(d.發票.indexOf('手機條碼')>=0&&!/^\/[0-9A-Z.+-]{7}$/.test(d.載具))miss.push('手機條碼載具（/加7碼）');
+  if(!d.項目.length)miss.push('施作項目');if(!d.案源)miss.push('案源');if(!d.施作人員.length)miss.push('施作人員');
+  if(d.代墊.some(x=>(x.金額&&!x.誰付)||(x.誰付&&!x.金額)))miss.push('代墊的「誰付」和「金額」');
+  if($('開保固').checked){d.保固=wData().保固;if(!d.保固.範圍)miss.push('保固書的施作範圍')}
+  fn='submitWork'}
+ if(miss.length){say('還沒填：'+miss.join('、'));return}
+ $('go').disabled=true;say('產生 PDF 中，請稍候約 10 秒…');
+ google.script.run.withSuccessHandler(r=>{PDF=r;if(r.預約編號)$('預約編號').value=r.預約編號;if(r.客戶名稱)$('客戶名稱').value=r.客戶名稱;say('完成 ✓ 公司雲端已留底：'+r.name+(r.登錄?'｜登錄表'+r.登錄:''));
+   $('go').textContent='已送出';$('share').style.display='block';if(M==='plan')$('next').style.display='block';
+   if(r.保固){WPDF=r.保固;$('share2').style.display='block';$('wRedo').style.display='block';$('msg').textContent+='｜白蟻保固書 ✓ '+r.保固.編號+'，保固到 '+r.保固.迄}
+   if(r.發票)$('msg').textContent+='｜'+r.發票;showBank(r.匯款);showInv(r.開票);if(r.保固錯誤)$('msg').textContent+='｜⚠ 保固書沒產生：'+r.保固錯誤+'（施工單已存好，請通知以諾）'})
+  .withFailureHandler(e=>{$('go').disabled=false;say('失敗：'+e.message)})[fn](d)}
+function pickCust(){const c=CUST[$('舊客戶').value];if(!c)return;
+ if(!PDF)$('預約編號').value='';
+ const set=(id,v)=>{if($(id)&&v!=null&&v!=='')$(id).value=v};
+ set('客戶名稱',c['客戶名稱']);set('聯絡人',c['聯絡人']);set('電話',c['電話']);set('地址',c['地址']);set('統編',c['統編']);set('抬頭',c['抬頭']);
+ set('面積',c['面積']);set('範圍',c['範圍']);set('施作類型',c['施作類型']);set('案源',c['案源']);set('業務',c['業務']);
+ if(c['發票']){set('發票',c['發票']);const k=c['載具']||'';if(k.indexOf('寄：')===0){set('發票寄送',k.slice(2));set('載具','')}else set('載具',k);inv()}
+ const tick=(id,v)=>{const a=String(v||'').split('、');$(id).querySelectorAll('input').forEach(i=>i.checked=a.includes(i.value))};
+ if(c['防治對象'])tick('防治對象',c['防治對象']);if(c['施作方法'])tick('施作方法',c['施作方法']);
+ const lines=v=>String(v||'').split('\n').filter(x=>x.trim()).map(l=>l.split('／'));
+ if(c['預計藥劑']){$('drugs').innerHTML='';$('wdrugs').innerHTML='';lines(c['預計藥劑']).forEach(p=>{
+   const d=addDrug('drugs',false);['品名','許可證','劑型','稀釋','用量'].forEach((k,i)=>d.querySelector('.'+k).value=p[i]||'');
+   const w=addDrug('wdrugs',true);w.querySelector('.品名').value=p[0]||'';w.querySelector('.許可證').value=p[1]||''})}
+ if(c['施作項目']){$('items').innerHTML='';lines(c['施作項目']).forEach(p=>{addItem();const b=$('items').lastChild;
+   b.querySelector('.名稱').value=p[0]||'';b.querySelector('.單位').value=p[1]||'式';b.querySelector('.單價').value=p[2]||''});
+   $('稅別').value=v('發票')==='不開發票'?'免開':'含稅';calc()}
+ say('已帶入「'+c['客戶名稱']+'」上次的資料 ✓ 請確認日期、金額、用量有沒有要改')}
+function toWork(){mode('work');load()}
+function showInv(k){if(!k)return;INV=k;
+ if(k.錯誤){$('msg').textContent+='｜⚠ 發票沒開成功：'+k.錯誤;$('批次框').style.display='block';return}
+ $('msg').textContent+='｜發票開好了 ✓ '+k.號碼+(k.pdf錯誤?'（'+k.pdf錯誤+'）':'');
+ $('share3').textContent=k.pdf?'用 LINE 傳「A4 發票」給客人':'用 LINE 通知客人發票號碼';$('share3').style.display='block';$('share3').scrollIntoView({behavior:'smooth',block:'center'})}
+async function shareInv(){if(!INV)return;if(INV.pdf){const b=Uint8Array.from(atob(INV.pdf.b64),c=>c.charCodeAt(0));const f=new File([b],INV.pdf.name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:INV.文字})}catch(e){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=INV.pdf.name;a.click();say('已下載發票 PDF，請從 LINE 傳給客人');return}
+ if(navigator.share){try{await navigator.share({text:INV.文字})}catch(e){}}else say(INV.文字)}
+function invExport(){$('invBtn').disabled=true;say('做發票批次檔中…');
+ google.script.run.withSuccessHandler(r=>{$('invBtn').disabled=false;say(r.張數?'已寄到你的信箱 ✓ 共 '+r.張數+' 張。用電腦進 POSiCloud「批次上傳」上傳附件就好':'目前沒有要開的發票')})
+ .withFailureHandler(e=>{$('invBtn').disabled=false;say('失敗：'+e.message)}).exportInvoices()}
+
+async function share(P){P=P||PDF;const b=Uint8Array.from(atob(P.b64),c=>c.charCodeAt(0));const f=new File([b],P.name,{type:'application/pdf'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:P.name})}catch(e){}}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=P.name;a.click();say('已下載 PDF，請從 LINE 傳給客戶')}}
+/* 12/11 開啟流程：① 畫面馬上可以填 ② 有快取就立刻填好下拉 ③ 背景讀最新資料再更新 ④ 網址有預約編號的，背景帶入（等下拉資料到了才套） */
+let HAVE=false,CASE_DONE=false;
+function applyCase(){CASE_DONE=true;if(!CASE.booking&&!CASE.plan){say('找不到這個預約編號');return}say('');apply(CASE)}
+function gotBase(r){fillData(r);HAVE=true;if(CASE&&!CASE_DONE)applyCase()}
+(function start(){ui();if(BOOT)gotBase(BOOT);else say('客戶、報價單讀取中…（可以先填）');
+ google.script.run.withSuccessHandler(r=>{const w=!HAVE;gotBase(r);if(w&&$('msg').textContent.indexOf('讀取中')>=0)say('')}).withFailureHandler(e=>{if(!HAVE)say('資料讀取失敗：'+e.message+'（重新整理再試）')}).getBase();
+ const id=$('預約編號').value.trim();if(id){say('帶入預約資料中…');google.script.run.withSuccessHandler(r=>{CASE=r;if(HAVE)applyCase()}).withFailureHandler(e=>say(e.message)).getCase(id)}})();
+</script></body></html>
