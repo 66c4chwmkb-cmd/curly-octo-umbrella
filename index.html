@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>曙光除蟲｜線上預約</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="曙光預約"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#1B3742">
+<style>
+:root{--bg:#F6F8F8;--card:#fff;--ink:#16303A;--muted:#5A727B;--line:#D9E3E5;--teal:#1B3742;--orange:#E8642A;--chip:#EAF1F2;--off:#C9D3D6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:17px;line-height:1.6}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand b{font-size:1.4rem;color:var(--teal)} .brand b span{color:var(--orange)}
+.brand small{color:var(--muted)}
+h2{font-size:1.1rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 i{font-style:normal;background:var(--teal);color:#fff;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.9rem}
+.grid{display:grid;gap:8px}
+.g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:54px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;padding:6px 8px}
+.opt.sel{background:var(--orange);border-color:var(--orange);color:#fff}
+.opt:disabled{background:var(--chip);color:var(--off);border-color:var(--chip);text-decoration:line-through;cursor:default}
+.day{flex:0 0 72px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;line-height:1.25}
+.day small{font-weight:500;font-size:.8rem}
+input{width:100%;font:inherit;padding:14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input:focus{outline:none;border-color:var(--orange)}
+label{display:block;font-weight:700;margin-bottom:4px}
+.fields{display:flex;flex-direction:column;gap:12px}
+.submit{background:var(--orange);color:#fff;border:0;border-radius:14px;min-height:60px;font:inherit;font-size:1.2rem;font-weight:900;cursor:pointer;width:100%}
+.submit:disabled{background:var(--off)}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--muted)}
+.sum b{color:var(--ink)}
+.err{color:#B3261E;font-weight:700;margin:0}
+.done{text-align:center;background:var(--card);border-radius:16px;padding:28px 18px;border:1px solid var(--line)}
+.done .big{font-size:3rem;line-height:1}
+.note{color:var(--muted);font-size:.9rem;margin:0}
+.line{display:inline-block;margin-top:12px;background:#06C755;color:#fff;border-radius:12px;padding:12px 20px;font-weight:700;text-decoration:none}
+#app{display:flex;flex-direction:column;gap:22px}
+.ticket{background:var(--card);border:2px solid var(--orange);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.ticket-h{font-size:1.3rem;font-weight:900;color:var(--orange);text-align:center;border-bottom:1px dashed var(--bookline,#F3B892);padding-bottom:8px}
+.ticket dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.ticket dt{color:var(--muted)} .ticket dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.btn-line{display:block;text-align:center;background:#06C755;color:#fff;border-radius:14px;padding:14px;font-weight:900;font-size:1.15rem;text-decoration:none;line-height:1.4}
+.btn-line small{font-weight:500;font-size:.85rem}
+.btn-cal{display:block;text-align:center;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:12px;font-weight:700;text-decoration:none}
+.btn-back{background:var(--teal);color:#fff;border:0;border-radius:14px;min-height:54px;font:inherit;font-weight:700;width:100%;cursor:pointer}
+.opt small{display:block;font-weight:500;font-size:.75rem}
+.sub{font-weight:500;color:var(--muted);font-size:.85rem}
+.g4{grid-template-columns:repeat(4,1fr)}
+textarea{width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:84px}
+.check{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;font-weight:500}
+.pv{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:15px;line-height:1.6}.pv summary{font-weight:700;cursor:pointer}.pv p{margin:8px 0 0}.req{color:#c0392b;font-size:13px}
+.check{margin-bottom:10px}
+.check input{width:22px;height:22px;flex:0 0 auto;margin-top:2px}
+.photos{display:flex;gap:8px;flex-wrap:wrap}.photos img{width:72px;height:72px;object-fit:cover;border-radius:8px}
+.addph{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border:2px dashed var(--line);border-radius:12px;color:var(--muted);font-weight:700;cursor:pointer;background:var(--card)}
+.loading{color:var(--muted);text-align:center;padding:30px 0}
+</style></head>
+<body><div class="wrap">
+  <div class="brand"><b>曙光<span>除蟲</span>｜線上預約</b><small>免費到府現場評估・屏東 高雄 台南</small></div>
+  <div id="app"><p class="loading">讀取可預約時段…</p></div>
+</div>
+<script>
+/* 把 google.script.run 換成呼叫 Apps Script API（畫面放在 GitHub Pages，打開不用等 Google） */
+var API_URL="https://script.google.com/macros/s/AKfycbxvFoyHwHTqPl9X21qPc4U7fCsDKLAKK8xRTzjnZW_9koY84LTG_BucN7s_toi2ljhr/exec";
+var google={script:{get run(){var ok=function(){},fail=function(){};var r=new Proxy({},{get:function(_,k){
+ if(k==='withSuccessHandler')return function(f){ok=f;return r};
+ if(k==='withFailureHandler')return function(f){fail=f;return r};
+ return function(){var a=[].slice.call(arguments);
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:k,args:a})})
+  .then(function(x){return x.json()}).then(function(j){if(j.ok)ok(j.data);else fail(new Error(j.error))})
+  .catch(function(){fail(new Error('連不上網路，請稍後再試'))});};}});return r;}}};
+</script>
+<script>
+var S = {service:null, place:null, date:null, city:null, source:null, ct:[]}, DATA = null, PHOTOS = [];
+var WK = ['日','一','二','三','四','五','六'];
+var REF_SOURCES = ['舊客介紹','BNI','設計師','清潔公司','其他'];
+var FIELDS = ['name','phone','cityc','district','street','problem','referrer'];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var EMB={"services": ["白蟻防治", "除蟑螂", "除螞蟻", "除老鼠", "餐飲定期消毒", "老鼠餌站月租", "除甲醛與異味", "其他／不確定"], "placeTypes": ["住家", "透天", "公寓", "餐飲店", "辦公室", "倉庫", "其他"], "cities": ["屏東縣", "高雄市", "台南市"], "sources": ["FB", "IG", "Threads", "Google搜尋", "Google地圖", "LINE官方帳號", "BNI", "設計師", "清潔公司", "舊客介紹", "其他"], "contactTimes": ["上午 9–12 點", "下午 12–6 點", "晚上 6–9 點", "隨時都可以"]};
+var BOOT=(function(){var c=null;try{c=JSON.parse(localStorage.getItem("dawnBookCfg")||"null")}catch(e){}c=c&&c.services?c:EMB;var d=[],t=Date.now()+8*3600e3;for(var i=1;i<=14;i++){var x=new Date(t+i*864e5);d.push({date:x.toISOString().slice(0,10),weekday:x.getUTCDay()})}c.days=d;return c})();
+google.script.run.withSuccessHandler(function(c){try{localStorage.setItem("dawnBookCfg",JSON.stringify(c))}catch(e){}}).getConfig();
+function load(){ if(BOOT){DATA=BOOT;render();return;} google.script.run.withSuccessHandler(function(d){DATA=d;render();}).withFailureHandler(function(){ $('app').innerHTML='<p class="err">暫時讀不到時段，請稍後再試，或用 LINE 預約。</p>'; }).getConfig(); }
+function dayObj(){ for(var i=0;i<DATA.days.length;i++) if(DATA.days[i].date===S.date) return DATA.days[i]; return null; }
+function btns(key, list, cls){ var h='<div class="grid '+(cls||'g2')+'">'; list.forEach(function(v){ h+='<button class="opt'+(S[key]===v?' sel':'')+'" data-k="'+key+'" data-v="'+esc(v)+'">'+esc(v)+'</button>'; }); return h+'</div>'; }
+function field(id,label,attrs){ return '<div><label for="'+id+'">'+label+'</label><input id="'+id+'" '+(attrs||'')+'></div>'; }
+function render(){
+  var keep={}; FIELDS.forEach(function(k){ var el=$(k); if(el) keep[k]=el.value; }); var cons=$('consent'); if(cons) S.consent=cons.checked; var pv=$('privacy'); if(pv) S.privacy=pv.checked;
+  var h='', n=0;
+  h+='<section><h2><i>'+(++n)+'</i>要處理什麼</h2>'+btns('service',DATA.services)+'</section>';
+  h+='<section><h2><i>'+(++n)+'</i>場所類型</h2>'+btns('place',DATA.placeTypes,'g4')+'</section>';
+  h+='<section><h2><i>'+(++n)+'</i>方便接電話的時間 <span class="sub">（可複選）</span></h2><div class="grid g2">';
+  DATA.contactTimes.forEach(function(c){ h+='<button class="opt'+(S.ct.indexOf(c)>=0?' sel':'')+'" data-ct="'+esc(c)+'">'+esc(c)+'</button>'; });
+  h+='</div><p class="note" style="margin-top:6px">我們會在這段時間打電話給你，一起約到府的時間。</p></section>';
+  h+='<section><h2><i>'+(++n)+'</i>希望哪天來 <span class="sub">（選填）</span></h2><div class="days">';
+  h+='<button class="opt day'+(S.date==='any'?' sel':'')+'" data-k="date" data-v="any"><small>&nbsp;</small>都行</button>';
+  DATA.days.forEach(function(d){ var p=d.date.split('-'); h+='<button class="opt day'+(S.date===d.date?' sel':'')+'" data-k="date" data-v="'+d.date+'"><small>週'+WK[d.weekday]+'</small>'+Number(p[1])+'/'+Number(p[2])+'</button>'; });
+  h+='</div><p class="note" style="margin-top:6px">日期 OK 的話我們就直接排，不行會在電話裡再跟你約。</p></section>';
+  h+='<section><h2><i>'+(++n)+'</i>施作地址</h2>'+btns('city',DATA.cities.concat(['＋其他縣市']),'g2')+'<div class="fields" style="margin-top:10px">'+(S.city==='＋其他縣市'?field('cityc','縣市','placeholder="例：嘉義縣"'):'')+field('district','鄉鎮市區','placeholder="例：麟洛鄉、三民區"')+field('street','詳細地址 <span class="sub">（選填）</span>','autocomplete="street-address" placeholder="○○路○號○樓"')+'</div></section>';
+  h+='<section><h2><i>'+(++n)+'</i>聯絡資料</h2><div class="fields">'+field('name','姓名','autocomplete="name"')+field('phone','電話','type="tel" inputmode="tel" autocomplete="tel"')+'</div></section>';
+  h+='<section><h2><i>'+(++n)+'</i>狀況說明 <span class="sub">（選填，可傳照片）</span></h2><div class="fields"><textarea id="problem" placeholder="例：廚房晚上很多小蟑螂、木地板有細粉"></textarea>'+
+     '<label class="addph" for="ph">＋ 加照片（最多 3 張）</label><input id="ph" type="file" accept="image/*" multiple hidden>'+
+     '<div class="photos">'+PHOTOS.map(function(p){return '<img src="'+p+'" alt="">';}).join('')+'</div></div></section>';
+  h+='<section><h2><i>'+(++n)+'</i>怎麼知道我們的</h2>'+btns('source',DATA.sources,'g3');
+  if(REF_SOURCES.indexOf(S.source)>=0) h+='<div class="fields" style="margin-top:10px">'+field('referrer','介紹人姓名 <span class="sub">（選填）</span>')+'</div>';
+  h+='</section>';
+  h+='<details class="pv"><summary>個資怎麼用？（點開看）</summary><p>曙光除蟲收集你的姓名、電話、地址、照片和狀況說明，只用來<b>安排到府評估、報價、施作、保固和開發票</b>，不會賣給或提供給其他公司。</p><p>資料存在曙光的 Google 帳號，只有老闆和負責的師傅看得到。沒有成交的預約，約 1 年後刪除；有施作的，依病媒防治法規保存施作紀錄 3 年（保固期較長的保存到保固結束）。</p><p>你隨時可以在 LINE 或電話（0987-312-528）要求查看、更正、停止使用或刪除你的資料。不提供資料不影響你打電話詢問，但線上預約需要姓名、電話和地址才能安排。</p></details>';
+  h+='<label class="check"><input type="checkbox" id="privacy"'+(S.privacy?' checked':'')+'>我已看過上面的個資說明，同意曙光用這些資料安排服務 <span class="req">（必勾）</span></label>';
+  h+='<label class="check"><input type="checkbox" id="consent"'+(S.consent?' checked':'')+'>施作後可以聯繫我做回訪，也可以邀請我留下評論 <span class="sub">（選填）</span></label>';
+  h+='<div class="sum" id="sum"></div><p class="err" id="err" hidden></p><button class="submit" id="go">送出，等我們來電</button>';
+  h+='<p class="note" style="text-align:center">評估免費，看過現場再報價。施作前不需要先整理。</p>';
+  $('app').innerHTML=h;
+  FIELDS.forEach(function(k){ if(keep[k]!=null && $(k)) $(k).value=keep[k]; });
+  $('ph').addEventListener('change',addPhotos);
+  summary();
+}
+function summary(){
+  var parts=[]; if(S.service) parts.push('<b>'+esc(S.service)+'</b>');
+  if(S.ct.length) parts.push('方便接電話：<b>'+esc(S.ct.join('、'))+'</b>');
+  if(S.date&&S.date!=='any'){ var p=S.date.split('-'); parts.push('希望 <b>'+Number(p[1])+'/'+Number(p[2])+'</b>'); }
+  $('sum').innerHTML = parts.length ? '你選的是：'+parts.join('・') : '依序點選按鈕，再填聯絡資料。';
+}
+function addPhotos(e){
+  var files=[].slice.call(e.target.files||[]).slice(0,3-PHOTOS.length);
+  var left=files.length; if(!left) return;
+  files.forEach(function(f){
+    var img=new Image(), url=URL.createObjectURL(f);
+    img.onload=function(){ var s=Math.min(1,1280/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height); PHOTOS.push(c.toDataURL('image/jpeg',0.8)); URL.revokeObjectURL(url); if(--left===0) render(); };
+    img.onerror=function(){ if(--left===0) render(); };
+    img.src=url;
+  });
+}
+document.addEventListener('click',function(e){
+  var c=e.target.closest('[data-ct]'); if(c){ var v=c.dataset.ct, k=S.ct.indexOf(v); if(k>=0) S.ct.splice(k,1); else S.ct.push(v); render(); return; }
+  var b=e.target.closest('.opt'); if(b && !b.disabled){ S[b.dataset.k]=b.dataset.v; render(); return; }
+  if(e.target.id==='go') submit();
+});
+function lineUrl(r){
+  var t='【線上預約 '+r.id+'】\n姓名：'+r.name+'\n項目：'+r.service+'\n方便接電話：'+r.contact+'\n希望哪天來：'+r.wish+'\n地址：'+r.address+'\n\n（可以接著傳幾張現場照片）';
+  return 'https://line.me/R/oaMessage/@541rwcpo/?'+encodeURIComponent(t);
+}
+function submit(){
+  var v=function(k){return $(k)?$(k).value:'';};
+  var err=$('err'), f={service:S.service,place:S.place,date:S.date==='any'?'':S.date,contact:S.ct,city:S.city==='＋其他縣市'?v('cityc').trim():S.city,district:v('district'),street:v('street'),name:v('name'),phone:v('phone'),
+    problem:v('problem'),photos:PHOTOS,source:S.source,referrer:v('referrer'),consent:$('consent').checked,privacy:$('privacy').checked};
+  var miss = !f.service?'請選擇要處理的項目':!f.place?'請選擇場所類型':!f.contact.length?'請選方便接電話的時間':!f.city?'請選擇縣市':!f.district.trim()?'請填鄉鎮市區':!f.name.trim()?'請填姓名':f.phone.replace(/\D/g,'').length<8?'請填正確的電話':!f.source?'請選擇怎麼知道我們的':!f.privacy?'請勾選同意個資說明':'';
+  if(miss){ err.textContent=miss; err.hidden=false; return; }
+  err.hidden=true; var go=$('go'); go.disabled=true; go.textContent='送出中…';
+  google.script.run.withSuccessHandler(function(r){
+    window.scrollTo(0,0);
+    $('app').innerHTML='<div class="ticket"><div class="ticket-h">預約確認單</div>'+
+      '<dl><dt>編號</dt><dd>'+esc(r.id)+'</dd><dt>姓名</dt><dd>'+esc(r.name)+'</dd><dt>項目</dt><dd>'+esc(r.service)+'</dd><dt>方便接電話</dt><dd>'+esc(r.contact)+'</dd><dt>希望哪天</dt><dd>'+esc(r.wish)+'</dd><dt>地址</dt><dd>'+esc(r.address)+'</dd><dt>費用</dt><dd>現場評估免費</dd></dl>'+
+      '<p class="note">我們會在你方便的時間打電話給你，約好到府時間。馬上會跳到曙光 LINE，按「傳送」就完成；沒跳的話請按下面綠色按鈕。</p></div>'+
+      '<a class="btn-line" href="'+lineUrl(r)+'">把預約資料傳到曙光 LINE<br><small>按「傳送」就完成，之後在 LINE 也查得到</small></a>'+
+      '<button class="btn-back" id="back">回到預約首頁</button>';
+    setTimeout(function(){ try{ window.open(lineUrl(r),'_top'); }catch(x){} },1500);
+    $('back').onclick=function(){ S={service:null,place:null,date:null,city:null,source:null,ct:[]}; PHOTOS=[]; load(); };
+  }).withFailureHandler(function(e){
+    go.disabled=false; go.textContent='送出，等我們來電'; err.textContent=(e&&e.message)||'送出失敗，請再試一次'; err.hidden=false;
+  }).book(f);
+}
+load();
+</script></body></html>

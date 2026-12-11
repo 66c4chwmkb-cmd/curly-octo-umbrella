@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>曙光排工作</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="排工作"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#1B3742">
+<style>
+:root{--bg:#F3F6F6;--card:#fff;--ink:#16303A;--muted:#5A727B;--line:#D9E3E5;--teal:#1B3742;--orange:#E8642A;--chip:#EAF1F2;--off:#C9D3D6;--blue:#2F7FA5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:17px;line-height:1.55}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 48px}
+#app{display:flex;flex-direction:column;gap:20px}
+.head b{font-size:1.4rem;color:var(--teal)} .head small{display:block;color:var(--muted)}
+h2{font-size:1.05rem;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+h2 i{font-style:normal;background:var(--teal);color:#fff;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.85rem}
+.grid{display:grid;gap:8px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:50px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;padding:6px 8px;line-height:1.25}
+.opt.sel{background:var(--orange);border-color:var(--orange);color:#fff}
+.opt.busy{background:var(--chip);color:var(--muted);border-color:var(--chip);font-weight:500;font-size:.85rem}
+.opt:disabled{opacity:.55;cursor:default}
+.opt small{display:block;font-weight:500;font-size:.75rem}
+.day{flex:0 0 66px}
+.days3{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-height:190px;overflow-y:auto;padding:2px}
+.days3 .wkh{text-align:center;font-size:.8rem;color:var(--muted);font-weight:700;position:sticky;top:0;background:var(--bg);z-index:1}
+.cmnav{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.cmnav select{flex:1;font:inherit;font-weight:700;padding:10px 6px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:center}
+.cmnav .opt{flex:0 0 52px;font-size:1.3rem;padding:8px 0}
+.picked{font-size:.85rem;color:var(--muted);margin-top:6px}
+.days3 .opt.day:disabled{opacity:.3}
+.days3 .opt.day{min-height:52px;padding:4px 0;font-size:.95rem}
+.days3 .opt.day small{display:none}
+.fz{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.ct{display:flex;gap:8px;align-items:center;margin-top:10px}.ct select{flex:1;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.store small{color:var(--muted)} .todo{color:var(--orange);font-weight:700} .opt.sel .todo{color:#fff} .opt.sel small{color:#fff}
+input,textarea{width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+label{display:block;font-weight:700;margin:6px 0 4px;font-size:.95rem}
+.check{display:flex;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;font-weight:700}
+.check input{width:22px;height:22px}
+.go{background:var(--orange);color:#fff;border:0;border-radius:14px;min-height:58px;font:inherit;font-size:1.15rem;font-weight:900;width:100%;cursor:pointer}
+.go:disabled{background:var(--off)}
+.err{color:#B3261E;font-weight:700;margin:0}
+.note{color:var(--muted);font-size:.88rem;margin:0}
+.card{background:var(--card);border:2px solid var(--teal);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{white-space:pre-line;background:var(--chip);border-radius:10px;padding:12px;font-size:.95rem}
+.btn{display:block;text-align:center;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:900;text-decoration:none;cursor:pointer;width:100%}
+.b-line{background:#06C755;color:#fff}.b-copy{background:var(--teal);color:#fff}.b-sms{background:var(--chip);color:var(--ink)}.b-back{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.tab{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.tab.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.job{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.job .t{font-weight:700} .job .m{color:var(--muted);font-size:.9rem}
+.jbtn{display:flex;gap:8px} .jbtn button{flex:1;min-height:42px;border-radius:10px;border:0;font:inherit;font-weight:700;cursor:pointer}
+.del{background:var(--chip);color:#B3261E}.del.sure{background:#B3261E;color:#fff}.cancel{background:var(--chip);color:var(--ink)}
+.meds{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.medrow{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+.medrow .mn{grid-column:1/-1;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.medrow .mn small{color:var(--muted);font-weight:500}
+.medrow label{font-size:.85rem;margin:0}.medrow input{min-height:42px}
+.medrow .tot{grid-column:1/-1;color:var(--muted);font-size:.88rem}
+.mx{border:0;background:var(--chip);color:#B3261E;border-radius:8px;font:inherit;font-weight:700;padding:4px 10px;cursor:pointer}
+.jbtn .medb{background:var(--chip);color:var(--teal)} .jbtn .edb{background:var(--chip);color:var(--teal)}
+.rm{margin-top:8px;width:100%;min-height:42px;border-radius:10px;border:0;background:var(--chip);color:#B3261E;font:inherit;font-weight:700;cursor:pointer}
+.rm.sure{background:#B3261E;color:#fff}
+.dayh{font-weight:900;margin:6px 0 0}
+.loading{color:var(--muted);text-align:center;padding:30px 0}
+</style></head>
+<body><div class="wrap">
+<div class="head"><b>曙光排工作</b><small>點按鈕排好，就會進日曆</small></div>
+<div class="tabs" id="tabs" hidden><button class="tab on" data-tab="new">＋ 排新工作</button><button class="tab" data-tab="list">已排的工作</button></div>
+<p class="picked" id="sync" hidden style="text-align:center;margin:8px 0 0"></p>
+<div id="app" style="margin-top:16px"><p class="loading">讀取中…</p></div>
+</div>
+<script>
+/* 把 google.script.run 換成呼叫 Apps Script API（畫面放在 GitHub Pages，打開不用等 Google） */
+var API_URL="https://script.google.com/macros/s/AKfycbxvFoyHwHTqPl9X21qPc4U7fCsDKLAKK8xRTzjnZW_9koY84LTG_BucN7s_toi2ljhr/exec";
+var google={script:{get run(){var ok=function(){},fail=function(){};var r=new Proxy({},{get:function(_,k){
+ if(k==='withSuccessHandler')return function(f){ok=f;return r};
+ if(k==='withFailureHandler')return function(f){fail=f;return r};
+ return function(){var a=[].slice.call(arguments);
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:k,args:a})})
+  .then(function(x){return x.json()}).then(function(j){if(j.ok)ok(j.data);else fail(new Error(j.error))})
+  .catch(function(){fail(new Error('連不上網路，請稍後再試'))});};}});return r;}}};
+</script>
+<script>
+var WK=['日','一','二','三','四','五','六'], D=null, PIN='';
+var TAB='new';
+var S={workers:[],storeIdx:null,caseIdx:null,services:[],dates:[],times:[],hours:1,meds:[]};
+document.addEventListener('change',function(e){ if(e.target.id==='scat'&&$('saveStore'))$('saveStore').checked=true;
+  if(e.target.id==='cmm'||e.target.id==='cmy'){ goMonth($('cmy').value+'-'+('0'+$('cmm').value).slice(-2)); return; }
+  if(e.target.id==='qsel'){ S.storeIdx=e.target.value||null; S._sameStore=false; render(); }
+  if(e.target.id==='csel'){ S.caseIdx=e.target.value||null; S._caseName=null; S._sameStore=false;
+    if(S.caseIdx!==null){ var c=D.cases[Number(S.caseIdx)], si=-1, qi=-1;
+      D.stores.forEach(function(x,i){if(si<0&&x.name===c.name)si=i;}); (D.quotes||[]).forEach(function(x,i){if(qi<0&&x.name===c.name)qi=i;});
+      S.storeIdx=si>=0?String(si):qi>=0?'q'+qi:'new'; if(S.storeIdx==='new')S._caseName=c.name; }
+    render(); } });
+function bizOn(){return TAB==='new'&&S.services.indexOf('跑業務')>=0;}
+function buyOnly(){return TAB==='new'&&S.services.length===1&&S.services[0]==='採購材料';}
+function isQ(){return /^q\d+$/.test(String(S.storeIdx));}
+function tog(a,v){var i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);}
+try{PIN=localStorage.getItem('dawnPin')||'';}catch(e){}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function askPin(msg){
+  $('app').innerHTML='<div><label for="pin">請輸入排程密碼</label><input id="pin" type="password" inputmode="numeric" autocomplete="off"></div>'+(msg?'<p class="err">'+esc(msg)+'</p>':'')+'<button class="go" id="pinGo">進入</button>';
+  $('pinGo').onclick=function(){PIN=$('pin').value.trim();load();};
+}
+/* 打開時先用這支手機上次存的資料馬上顯示，最新資料在背景讀，讀到再換上 */
+var CK='dawnStaffD', FRESH=false, TOUCHED=false, WAIT=null;
+document.addEventListener('click',function(){TOUCHED=true;},true);
+document.addEventListener('input',function(){TOUCHED=true;},true);
+function twDays(){var a=[],t=Date.now()+8*3600e3;for(var i=0;i<35;i++){var d=new Date(t+i*864e5);a.push({date:d.toISOString().slice(0,10),weekday:d.getUTCDay()});}return a;}
+function bar(t){var b=$('sync');if(!b)return;b.textContent=t||'';b.hidden=!t;}
+function idxBy(list,o,k){var j=-1;(list||[]).forEach(function(x,i){if(j<0&&o&&x[k]===o[k])j=i;});return j;}
+function remap(o,n){ var lost=false;
+  if(S.storeIdx!==null&&S.storeIdx!=='new'){
+    if(isQ()){var j=idxBy(n.quotes,(o.quotes||[])[+String(S.storeIdx).slice(1)],'no');S.storeIdx=j>=0?'q'+j:null;}
+    else{var k=idxBy(n.stores,o.stores[+S.storeIdx],'name');S.storeIdx=k>=0?String(k):null;}
+    if(S.storeIdx===null)lost=true;}
+  if(S.caseIdx!==null){var h=idxBy(n.cases,(o.cases||[])[+S.caseIdx],'no');S.caseIdx=h>=0?String(h):null;if(h<0)lost=true;}
+  return lost;
+}
+function load(){
+  if(!PIN){askPin();return;}
+  var c=null;
+  if(!D){try{c=JSON.parse(localStorage.getItem(CK)||'null');}catch(e){}}
+  FRESH=false;
+  if(c&&c.stores){c.days=twDays();c.month=+c.days[0].date.slice(5,7);D=c;LOADED={};TOUCHED=false;$('tabs').hidden=false;TAB==='list'?renderList():render();bar('更新最新行程中…（可以先點）');}
+  else $('app').innerHTML='<p class="loading">讀取中…</p>';
+  var cached=!!c;
+  google.script.run.withSuccessHandler(function(d){
+    try{localStorage.setItem('dawnPin',PIN);localStorage.setItem(CK,JSON.stringify(d));}catch(e){}
+    var lost=cached&&remap(D,d);
+    D=d;LOADED={};FRESH=true;bar('');$('tabs').hidden=false;
+    if(!cached||!TOUCHED||lost){TAB==='list'?renderList():render();}
+    if(WAIT){var w=WAIT;WAIT=null;var g=$('go');if(g){g.disabled=false;g.textContent='排進日曆';}if(!lost)w();}
+  }).withFailureHandler(function(e){
+    var m=(e&&e.message)||'';
+    if(cached&&m.indexOf('密碼')<0){FRESH=true;bar('沒連上網路，顯示的是上次的資料，請稍後重新整理');return;}
+    PIN='';D=null;try{localStorage.removeItem('dawnPin');localStorage.removeItem(CK);}catch(x){} askPin(m);
+  }).getStaffData(PIN);
+}
+var FUZZY=['上午','下午','晚上'];
+function slotStart(date,t){return new Date(date+'T'+(t==='整天'?'00:00':t)+':00+08:00').getTime();}
+var CM=null, LOADED={};
+function today(){return D.days[0].date;}
+function wkOf(ds){var p=ds.split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay();}
+function ymAdd(ym,n){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1+n;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+('0'+(m+1)).slice(-2);}
+/* 月曆：上面有 ‹ 月份 年份 ›，可以排到兩年後；sel(日期) 回傳是否選取，attr 是按鈕的 data 屬性 */
+function calBox(sel,attr){
+  if(!CM)CM=today().slice(0,7);
+  var y=+CM.slice(0,4), m=+CM.slice(5,7), h=navBar()+'<div class="days3">';
+  WK.forEach(function(w){h+='<div class="wkh">'+w+'</div>';});
+  var n=new Date(Date.UTC(y,m,0)).getUTCDate(), first=CM+'-01';
+  for(var b=0;b<wkOf(first);b++)h+='<div></div>';
+  for(var d=1;d<=n;d++){var ds=CM+'-'+('0'+d).slice(-2);
+    h+='<button class="opt day'+(sel(ds)?' sel':'')+'" '+attr+' data-v="'+ds+'"'+(ds<today()?' disabled':'')+'><small>週'+WK[wkOf(ds)]+'</small>'+m+'/'+d+'</button>';}
+  h+='</div>'+(LOADED[CM]==='…'?'<p class="picked">讀取這個月的行程中…</p>':'');
+  return h;
+}
+function navBar(){
+  if(!CM)CM=today().slice(0,7);
+  var t0=today().slice(0,7), y0=+t0.slice(0,4), y=+CM.slice(0,4), m=+CM.slice(5,7), h='<div class="cmnav"><button class="opt" type="button" data-cm="-1"'+(CM<=t0?' disabled':'')+'>‹</button><select id="cmm" aria-label="月份">';
+  for(var i=1;i<=12;i++)h+='<option value="'+i+'"'+(i===m?' selected':'')+'>'+i+' 月</option>';
+  h+='</select><select id="cmy" aria-label="年份">';
+  for(var k=y0;k<=y0+2;k++)h+='<option'+(k===y?' selected':'')+'>'+k+'</option>';
+  return h+'</select><button class="opt" type="button" data-cm="1">›</button></div>';
+}
+function picked(arr){return arr.length?'<p class="picked">已選：'+arr.slice().sort().map(function(ds){var p=ds.split('-');return (p[0]!==today().slice(0,4)?p[0]+'/':'')+(+p[1])+'/'+(+p[2])+'（'+WK[wkOf(ds)]+'）';}).join('、')+'</p>':'';}
+function rerender(){ if(TAB==='list'&&E){ if($('edloc'))E.loc=$('edloc').value; renderEdit(E.j); } else if(TAB==='list'&&!renderMedLog.j) renderList(); else if(TAB==='new') render(); }
+function goMonth(ym){
+  var t0=today().slice(0,7); if(ym<t0)ym=t0; CM=ym;
+  if(ym===t0||LOADED[ym]){rerender();return;}
+  LOADED[ym]='…'; rerender();
+  google.script.run.withSuccessHandler(function(evs){ var have={}; D.events.forEach(function(e){have[e.id+'|'+e.s]=1;});
+      evs.forEach(function(e){if(!have[e.id+'|'+e.s])D.events.push(e);}); LOADED[ym]=1; rerender(); })
+    .withFailureHandler(function(){ LOADED[ym]=0; rerender(); }).staffMonthEvents(PIN,ym);
+}
+function hhmm(){var h='',m='';for(var i=0;i<24;i++)h+='<option>'+('0'+i).slice(-2)+'</option>';for(var j=0;j<60;j+=5)m+='<option>'+('0'+j).slice(-2)+'</option>';
+  return '<div class="ct"><select id="cth" aria-label="時">'+h+'</select><b>:</b><select id="ctm" aria-label="分">'+m+'</select><button class="opt" id="ctadd" type="button" style="flex:0 0 76px">加入</button></div>';}
+function busyFor(date,t){
+  var s=slotStart(date,t), e=s+(t==='整天'?24:S.hours)*3600e3, who=[];
+  D.events.forEach(function(ev){ if(!ev.fuzzy&&ev.s<e&&ev.e>s){ var m=ev.t.match(/^〔(.+?)〕/); if(m) m[1].split('＋').forEach(function(n){who.push(n);}); else who.push('其他行程'); } });
+  return who;
+}
+
+function medBox(){
+  var h='<div class="grid g3">';
+  (D.meds||[]).forEach(function(m,i){h+='<button class="opt med" data-m="'+i+'" type="button">'+esc(m.name)+(m.reg?'<small>'+esc(m.reg)+'</small>':'')+'</button>';});
+  h+='<button class="opt med" data-m="new" type="button">＋ 其他藥</button></div>';
+  h+='<p class="note" style="margin:10px 0 6px">材料</p><div class="grid g3">';
+  (D.mats||[]).forEach(function(m,i){h+='<button class="opt med" data-t2="mat" data-m="'+i+'" type="button">'+esc(m.name)+(m.unit?'<small>'+esc(m.unit)+'</small>':'')+'</button>';});
+  h+='<button class="opt med" data-t2="mat" data-m="new" type="button">＋ 其他材料</button></div><div class="meds">';
+  S.meds.forEach(function(m,i){
+    if(m.kind==='mat'){
+      h+='<div class="medrow"><div class="mn">'+(m.isNew?'新的材料':esc(m.name)+' <small>材料</small>')+'<button class="mx" data-mx="'+i+'" type="button">移除</button></div>'+
+        (m.isNew?'<div><label>材料名稱</label><input data-mi="'+i+'" data-f="name" value="'+esc(m.name)+'"></div>':'')+
+        '<div><label>數量 <span style="font-weight:400">（選填）</span></label><input type="number" inputmode="decimal" data-mi="'+i+'" data-f="cc" value="'+(m.cc||'')+'"></div>'+
+        '<div><label>單位</label><input data-mi="'+i+'" data-f="unit" value="'+esc(m.unit||'')+'" placeholder="個、片、條"></div></div>';
+      return;
+    }
+    var tot=m.cc&&m.ratio?Math.round(m.cc*m.ratio/100)/10:0;
+    h+='<div class="medrow"><div class="mn">'+(m.isNew?'新的藥':esc(m.name)+' <small>登記證號 '+esc(m.reg||'未填')+'</small>')+'<button class="mx" data-mx="'+i+'" type="button">移除</button></div>'+
+      (m.isNew?'<div><label>藥名</label><input data-mi="'+i+'" data-f="name" value="'+esc(m.name)+'"></div><div><label>登記證號</label><input data-mi="'+i+'" data-f="reg" value="'+esc(m.reg)+'"></div>':'')+
+      '<div><label>用量 CC、g <span style="font-weight:400">（選填）</span></label><input type="number" inputmode="decimal" data-mi="'+i+'" data-f="cc" value="'+(m.cc||'')+'"></div>'+
+      (buyOnly()?'</div>':'<div><label>稀釋幾倍</label><input type="number" inputmode="numeric" data-mi="'+i+'" data-f="ratio" value="'+(m.ratio||'')+'"></div>'+
+      '<div class="tot" id="tot'+i+'">'+(tot?'稀釋後約 '+tot+' 公升':'')+'</div></div>');
+  });
+  h+='</div>';
+  if(S.meds.some(function(m){return m.isNew;})) h+='<label class="check" style="margin-top:8px"><input type="checkbox" id="saveMeds" checked>新的藥、材料加進常用清單</label>';
+  return h;
+}
+document.addEventListener('input',function(e){if(e.target.dataset.ci!=null&&S.catEdit){S.catEdit[Number(e.target.dataset.ci)].name=e.target.value;return;} var i=e.target.dataset.mi; if(i==null)return; var m=S.meds[Number(i)], f=e.target.dataset.f;
+  m[f]=(f==='cc'||f==='ratio')?Number(e.target.value)||0:e.target.value;
+  var t=$('tot'+i); if(t) t.textContent=m.cc&&m.ratio?'稀釋後約 '+(Math.round(m.cc*m.ratio/100)/10)+' 公升':'';});
+function medClick(e){
+  var mb=e.target.closest('.med'); if(mb){ var k=mb.dataset.m;
+    if(mb.dataset.t2==='mat'){ if(k==='new') S.meds.push({kind:'mat',name:'',unit:'',cc:0,isNew:true}); else { var a=D.mats[Number(k)]; S.meds.push({kind:'mat',name:a.name,unit:a.unit,cc:0}); } return true; }
+    if(k==='new') S.meds.push({name:'',reg:'',cc:0,ratio:0,isNew:true}); else { var d=D.meds[Number(k)]; S.meds.push({name:d.name,reg:d.reg,cc:0,ratio:d.ratio||0}); } return true; }
+  var mx=e.target.closest('.mx'); if(mx){ S.meds.splice(Number(mx.dataset.mx),1); return true; }
+  return false;
+}
+function medsMissing(){ for(var i=0;i<S.meds.length;i++){var m=S.meds[i]; if(!String(m.name).trim()) return m.kind==='mat'?'請填新材料的名稱':'請填新藥的藥名';} return ''; }
+function renderMedLog(j){
+  var h='<button class="btn b-back" id="medBack" type="button">← 回已排的工作</button><section><h2>記錄用藥／材料</h2><p class="note">'+esc(j.t)+'</p>'+medBox()+'</section>'+
+    '<p class="err" id="err" hidden></p><button class="go" id="medSave">儲存紀錄</button>';
+  $('app').innerHTML=h; renderMedLog.j=j;
+}
+function keepFields(){var k={};['store','address','phone','note','cname','cmail','newsvc','scat'].forEach(function(id){var el=$(id);if(el)k[id]=el.value;});return k;}
+function render(){
+  var keep=keepFields(), h='';
+  h+='<section><h2><i>1</i>誰去<small style="font-weight:500;color:var(--muted)">（可複選）</small></h2><div class="grid g3">';
+  D.workers.concat(['外派']).forEach(function(w){h+='<button class="opt'+(S.workers.indexOf(w)>=0?' sel':'')+'" data-t="workers" data-v="'+esc(w)+'">'+esc(w)+'</button>';});
+  h+='</div>';
+  if(S.workers.indexOf('外派')>=0) h+='<label for="cname">外派人員名字</label><input id="cname"><label for="cmail">Email（選填，有填會邀請進他的日曆）</label><input id="cmail" type="email">';
+  h+='</section>';
+  h+='<section><h2><i>2</i>哪一家<small style="font-weight:500;color:var(--muted)">（跑業務、採購可不選）</small></h2>';
+  if((D.cases||[]).length){
+    h+='<label for="csel" style="margin-top:0">多次、多天、定期巡查的案子（有案號的先選這裡）</label><select id="csel" style="width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)"><option value="">— 不是案子，單次工作 —</option>';
+    D.cases.forEach(function(c,i){h+='<option value="'+i+'"'+(S.caseIdx===String(i)?' selected':'')+'>'+esc(c.no)+'｜'+esc(c.name)+(c.beat?'｜'+esc(c.beat):'')+'｜已排 '+c.done+' 次</option>';});
+    h+='</select><p class="note" style="margin:4px 0 10px">選了案子，日曆會寫「第幾次」，出工自動記給以諾算成本。</p>';
+  }
+  if((D.quotes||[]).length){
+    h+='<label for="qsel" style="margin-top:0">報價單（選了就帶入店名、地址、電話）</label><select id="qsel" style="width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)"><option value="">— 選一筆報價 —</option>';
+    [[false,'還沒成交（報價中／未成交）'],[true,'已成交']].forEach(function(g){
+      var any=D.quotes.some(function(q){return !!q.won===g[0];}); if(!any)return;
+      h+='<optgroup label="'+g[1]+'">';
+      D.quotes.forEach(function(q,i){if(!!q.won!==g[0])return; h+='<option value="q'+i+'"'+(S.storeIdx==='q'+i?' selected':'')+'>'+(q.won?(q.scheduled?'✓ ':'● '):'○ ')+esc(q.name)+'｜'+esc(q.no)+(q.won?'':'｜'+esc(q.status))+(q.summary?'｜'+esc(q.summary.slice(0,16)):'')+'</option>';});
+      h+='</optgroup>';});
+    h+='</select><p class="note" style="margin:4px 0 10px">○ 還沒成交　● 成交待排　✓ 已排過</p>';
+    if(isQ()){var qq=D.quotes[Number(S.storeIdx.slice(1))];
+      if(qq&&!qq.won) h+='<div class="card" style="border-color:var(--orange);margin-bottom:10px"><div>這筆報價目前是「'+esc(qq.status)+'」。客人答應了，就按下面改成成交（報價單也會一起改）。</div><p class="err" id="wonerr" hidden></p><button class="go" id="markWon" type="button" style="min-height:48px">改成已成交</button></div>';
+      else if(qq&&qq.justWon) h+='<p class="note" style="margin:0 0 10px;color:var(--teal);font-weight:700">✓ 已改成成交，報價單也更新了。</p>';}
+    h+='<p class="note" style="margin:0 0 6px">固定店家</p>';
+  }
+  var cats=D.cats||[];
+  h+='<div class="row" style="margin:4px 0 6px">';
+  ['全部'].concat(cats).forEach(function(c){var on=(S.cat||'全部')===c;h+='<button class="opt" style="flex:0 0 auto;min-height:40px;padding:4px 12px'+(on?';background:var(--teal);border-color:var(--teal);color:#fff':'')+'" data-cf="'+esc(c)+'" type="button">'+esc(c)+'</button>';});
+  h+='<button class="opt" style="flex:0 0 auto;min-height:40px;padding:4px 12px;color:var(--muted)" id="catEdit" type="button">⚙ 管理分類</button></div>';
+  if(S.catEdit){
+    h+='<div class="card" style="border-color:var(--line)"><b>管理分類</b><p class="note">改字就是改名（店家會跟著改），按「刪」會把這個分類從店家拿掉。</p>';
+    S.catEdit.forEach(function(c,i){h+='<div style="display:flex;gap:8px"><input data-ci="'+i+'" value="'+esc(c.name)+'"'+(c.del?' disabled style="text-decoration:line-through;flex:1"':' style="flex:1"')+'><button class="cdel" style="border:0;background:var(--chip);color:#B3261E;border-radius:8px;font:inherit;font-weight:700;padding:4px 10px;cursor:pointer" data-cdel="'+i+'" type="button">'+(c.del?'復原':'刪')+'</button></div>';});
+    h+='<div style="display:flex;gap:8px"><input id="newcat" placeholder="新分類，例如：每週" style="flex:1"><button class="opt" id="addcat" type="button" style="flex:0 0 80px;min-height:44px">＋新增</button></div>'+
+       '<p class="err" id="caterr" hidden></p><button class="go" id="catSave" type="button" style="min-height:48px">儲存分類</button><button class="btn b-back" id="catCancel" type="button">取消</button></div>';
+  }
+  var monthly=function(s){return !s.cat||s.cat==='每月';};
+  var order=D.stores.map(function(s,i){return i;}).filter(function(i){return !S.cat||S.cat==='全部'||D.stores[i].cat===S.cat;})
+    .sort(function(a,b){var A=D.stores[a],B=D.stores[b];return ((monthly(A)&&!A.doneThisMonth)?0:1)-((monthly(B)&&!B.doneThisMonth)?0:1)||a-b;});
+  var left=D.stores.filter(function(s){return monthly(s)&&!s.doneThisMonth;}).length;
+  h+='<p class="note" style="margin:6px 0">'+D.month+' 月每月店家還沒排的有 <b style="color:var(--orange)">'+left+'</b> 家，排在最前面。</p><div class="grid g2">';
+  order.forEach(function(i){var s=D.stores[i];h+='<button class="opt store'+(S.storeIdx===String(i)?' sel':'')+'" data-k="storeIdx" data-v="'+i+'">'+esc(s.name)+'<small>'+(s.cat?esc(s.cat)+'｜':'')+(s.doneThisMonth?'✓ 本月已排':(monthly(s)?'<span class="todo">● 本月還沒排</span>':'本月還沒排'))+'</small></button>';});
+  h+='<button class="opt'+(S.storeIdx==='new'?' sel':'')+'" data-k="storeIdx" data-v="new">＋ 其他店家</button></div>';
+  if(S.storeIdx!==null){
+    h+='<label for="store">店名（可以改）</label><input id="store"><label for="address">地址</label><input id="address"><label for="phone">電話</label><input id="phone" type="tel"><label for="scat">分類</label><select id="scat" style="width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)"><option value="">（未分類）</option>'+cats.map(function(c){return '<option>'+esc(c)+'</option>';}).join('')+'</select>'+
+       (S.storeIdx!=='new'&&!isQ()?'<button class="rm" id="rmStore" type="button">這家不做了，從清單移除</button>':'')+'<label class="check" style="margin-top:8px"><input type="checkbox" id="saveStore"'+(S.storeIdx==='new'||(isQ()&&D.quotes[Number(S.storeIdx.slice(1))].monthly>0)?' checked':'')+'>'+(S.storeIdx==='new'||isQ()?'加入固定店家清單'+(isQ()?'（每月都要做的才勾）':''):'把修改存回固定店家清單')+'</label>';
+  }
+  h+='</section>';
+  h+='<section><h2><i>3</i>做什麼<small style="font-weight:500;color:var(--muted)">（可複選）</small></h2><div class="grid g3">';
+  var svcAll=D.services.concat(S.services.filter(function(x){return D.services.indexOf(x)<0;}));
+  svcAll.forEach(function(s){h+='<button class="opt'+(S.services.indexOf(s)>=0?' sel':'')+'" data-t="services" data-v="'+esc(s)+'">'+esc(s)+'</button>';});
+  h+='</div><div style="display:flex;gap:8px;margin-top:8px"><input id="newsvc" placeholder="其他工作，打字後按新增" style="flex:1"><button class="opt" id="addsvc" type="button" style="flex:0 0 80px">＋新增</button></div>';
+  if(bizOn()&&S.storeIdx===null) h+='<div class="card" style="margin-top:10px"><b>跑業務：去拜訪誰</b><small style="display:block;color:var(--muted)">都可以不填，直接排進日曆</small><label for="store">拜訪對象（公司、店名或人名）</label><input id="store"><label for="address">地址</label><input id="address"><label for="phone">電話</label><input id="phone" type="tel"></div>';
+  h+='</section>';
+  h+='<section><h2><i>4</i>哪幾天<small style="font-weight:500;color:var(--muted)">（可複選，每天各排一筆）</small></h2>'+calBox(function(ds){return S.dates.indexOf(ds)>=0;},'data-t="dates"')+picked(S.dates)+'</section>';
+  h+='<section><h2><i>5</i>做多久</h2><div class="grid g3">';
+  [0.5,1,2,3,4,8,24].forEach(function(n){h+='<button class="opt'+(S.hours===n?' sel':'')+'" data-k="hours" data-v="'+n+'">'+(n===0.5?'30 分':n===24?'一整天':n+' 小時')+'</button>';});
+  h+='</div></section>';
+  h+='<section><h2><i>6</i>幾點開始<small style="font-weight:500;color:var(--muted)">（可複選）</small></h2>';
+  if(!S.dates.length) h+='<p class="note">先選日期。</p>'; else if(S.hours===24){
+    var whoD=[]; S.dates.forEach(function(d){busyFor(d,'整天').forEach(function(n){if(whoD.indexOf(n)<0)whoD.push(n);});});
+    h+='<p class="note">一整天的工作不用選時間，日曆會排成整天。</p>'+(whoD.length?'<p class="note" style="color:var(--orange);font-weight:700">注意：選的日子裡 '+esc(whoD.join('、'))+' 已經有工作。</p>':'');
+  } else {
+    h+='<p class="note" style="margin:0 0 6px">大概時間（不佔時段，同一天可以排很多家）</p><div class="fz">';
+    FUZZY.forEach(function(t){h+='<button class="opt'+(S.times.indexOf(t)>=0?' sel':'')+'" data-t="times" data-v="'+t+'">'+t+'</button>';});
+    h+='</div><p class="note" style="margin:0 0 6px">準確時間</p><div class="grid g4">';
+    var real=S.workers.filter(function(w){return D.workers.indexOf(w)>=0;});
+    D.slots.forEach(function(t){
+      var who=[]; S.dates.forEach(function(d){busyFor(d,t).forEach(function(n){if(who.indexOf(n)<0)who.push(n);});});
+      var mine=who.indexOf('其他行程')>=0||real.some(function(n){return who.indexOf(n)>=0;});
+      if(mine&&S.times.indexOf(t)>=0) S.times.splice(S.times.indexOf(t),1);
+      h+='<button class="opt'+(S.times.indexOf(t)>=0?' sel':'')+(who.length?' busy':'')+'" data-t="times" data-v="'+t+'"'+(mine?' disabled':'')+'>'+t+(who.length?'<small>'+esc(who.join('、'))+'</small>':'')+'</button>';
+    });
+    S.times.filter(function(t){return FUZZY.indexOf(t)<0&&D.slots.indexOf(t)<0;}).forEach(function(t){
+      var who=[]; S.dates.forEach(function(d){busyFor(d,t).forEach(function(n){if(who.indexOf(n)<0)who.push(n);});});
+      h+='<button class="opt sel'+(who.length?' busy':'')+'" data-t="times" data-v="'+t+'">'+t+(who.length?'<small>'+esc(who.join('、'))+' 有工作</small>':'<small>自訂</small>')+'</button>';});
+    h+='</div><p class="note" style="margin-top:6px">灰色有寫名字的，是那個人（選的任一天）已經有工作。</p>';
+    h+='<p class="note" style="margin:10px 0 0">自訂時間（24 小時制，選好按加入）</p>'+hhmm();
+  }
+  h+='</section>';
+  h+='<section><h2><i>7</i>'+(buyOnly()?'要買什麼':'用了什麼藥、材料')+'<small style="font-weight:500;color:var(--muted)">'+(buyOnly()?'（可不填，清單會記到「採購紀錄」）':'（可不填，做完到「已排的工作」補）')+'</small></h2>'+medBox()+'</section>';
+  h+='<div><label for="note">備註（可不填）</label><input id="note"></div>';
+  h+='<p class="err" id="err" hidden></p><button class="go" id="go">排進日曆</button>';
+  $('app').innerHTML=h;
+  var st=isQ()?D.quotes[Number(S.storeIdx.slice(1))]:S.storeIdx!==null&&S.storeIdx!=='new'?D.stores[Number(S.storeIdx)]:null;
+  if($('store')){ $('store').value=keep.store!=null&&S._sameStore?keep.store:(st?st.name:(S._caseName||'')); $('address').value=keep.address!=null&&S._sameStore?keep.address:(st?st.address:''); $('phone').value=keep.phone!=null&&S._sameStore?keep.phone:(st?st.phone:''); if($('scat'))$('scat').value=keep.scat!=null&&S._sameStore?keep.scat:(st&&st.cat?st.cat:''); }
+  if(keep.note) $('note').value=keep.note;
+  else if(isQ()&&st&&!S._sameStore) $('note').value=('報價 '+st.no+'：'+st.summary).slice(0,190);
+  if(keep.newsvc&&$('newsvc')) $('newsvc').value=keep.newsvc;
+  if($('cname')){ $('cname').value=keep.cname||''; $('cmail').value=keep.cmail||''; }
+  S._sameStore=true;
+}
+var E=null;
+function renderEdit(j){
+  if(!E){ var d=new Date(j.s), m=j.t.match(/^〔(.+?)〕/);
+    E={j:j, who:m?m[1].split('＋'):[], date:d.toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}),
+       time:j.allDay?'整天':d.toLocaleTimeString('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false}),
+       hours:j.allDay?24:Math.round((j.e-j.s)/36e5*2)/2, loc:j.loc||''}; CM=E.date.slice(0,7)<today().slice(0,7)?null:E.date.slice(0,7);
+    var fm=j.fuzzy&&j.t.match(/（(上午|下午|晚上)）$/); if(fm){E.time=fm[1];E.hours=1;} }
+  var h='<div class="card"><b>修改工作</b><div>'+esc(j.t.replace(/^〔.+?〕/,''))+'</div></div>';
+  h+='<section><h2><i>1</i>誰去</h2><div class="grid g3">';
+  D.workers.concat(E.who.filter(function(n){return D.workers.indexOf(n)<0;})).forEach(function(w){h+='<button class="opt'+(E.who.indexOf(w)>=0?' sel':'')+'" data-ek="who" data-v="'+esc(w)+'">'+esc(w)+'</button>';});
+  h+='</div></section><section><h2><i>2</i>哪一天</h2>'+calBox(function(ds){return E.date===ds;},'data-ek="date"')+picked([E.date])+'</section><section><h2><i>3</i>做多久</h2><div class="grid g3">';
+  [0.5,1,2,3,4,8,24].forEach(function(n){h+='<button class="opt'+(E.hours===n?' sel':'')+'" data-ek="hours" data-v="'+n+'">'+(n===0.5?'30 分':n===24?'一整天':n+' 小時')+'</button>';});
+  h+='</div></section>';
+  if(E.hours!==24){ h+='<section><h2><i>4</i>幾點開始</h2>';
+    h+='<div class="fz">'; FUZZY.forEach(function(t){h+='<button class="opt'+(E.time===t?' sel':'')+'" data-ek="time" data-v="'+t+'">'+t+'</button>';}); h+='</div><div class="grid g4">';
+    D.slots.concat(E.time&&FUZZY.indexOf(E.time)<0&&D.slots.indexOf(E.time)<0?[E.time]:[]).forEach(function(t){h+='<button class="opt'+(E.time===t?' sel':'')+'" data-ek="time" data-v="'+t+'">'+t+'</button>';});
+    h+='</div>'+hhmm();
+    h+='</section>'; }
+  h+='<label for="edloc">地址</label><input id="edloc">';
+  h+='<p class="err" id="ederr" hidden></p><button class="go" id="edSave">儲存修改</button><button class="btn b-back cancel" id="edCancel" style="margin-top:8px;width:100%;min-height:48px;border:0;border-radius:12px;font:inherit;font-weight:700">取消</button>';
+  $('app').innerHTML=h; $('edloc').value=E.loc; window.scrollTo(0,0);
+}
+function renderList(){
+  if(!CM)CM=today().slice(0,7);
+  var y=+CM.slice(0,4), mo=+CM.slice(5,7), ms=Date.parse(CM+'-01T00:00:00+08:00'), me=Date.parse(ymAdd(CM,1)+'-01T00:00:00+08:00');
+  var jobs=D.events.filter(function(ev){return /^〔|^【客人預約】/.test(ev.t)&&ev.e>Date.now()&&ev.s<me&&ev.e>ms;}).sort(function(a,b){return a.s-b.s;});
+  var h=navBar(),last='';
+  if(LOADED[CM]==='…') h+='<p class="note">讀取這個月的工作中…</p>';
+  else if(!jobs.length) h+='<p class="note">'+y+' 年 '+mo+' 月沒有排程頁或客人預約的工作。</p>';
+  jobs.forEach(function(j,i){
+    var d=new Date(j.s), key=d.toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',weekday:'short'});
+    if(key!==last){h+='<p class="dayh">'+esc(key)+'</p>';last=key;}
+    var fm=j.fuzzy&&j.t.match(/（(上午|下午|晚上)）$/); var tm=fm?fm[1]:j.allDay?'整天':d.toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false});
+    h+='<div class="job"><div class="t">'+esc(tm+'　'+j.t)+'</div>'+(j.loc?'<div class="m">'+esc(j.loc)+'</div>':'')+(j.rec?'<div class="m">每月重複的行程</div>':'')+
+       '<div class="jbtn">'+(/^〔/.test(j.t)&&!j.rec?'<button class="edb" data-ej="'+i+'">修改</button>':'')+'<button class="del medb" data-mj="'+i+'">記用藥／材料</button><button class="del" data-i="'+i+'">'+(j.rec?'只刪這次':'刪除')+'</button>'+(j.rec?'<button class="del delall" data-i="'+i+'">這次和之後都刪</button>':'')+'</div></div>';
+  });
+  $('app').innerHTML=h; renderList.jobs=jobs;
+}
+document.addEventListener('click',function(e){
+  var cmb=e.target.closest('[data-cm]'); if(cmb){ if(!cmb.disabled) goMonth(ymAdd(CM||today().slice(0,7),Number(cmb.dataset.cm))); return; }
+  var tb=e.target.closest('.tab'); if(tb){TAB=tb.dataset.tab;renderMedLog.j=null;S.meds=[];document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===tb)}); TAB==='list'?renderList():render(); return;}
+  var ej=e.target.closest('[data-ej]'); if(ej){ E=null; renderEdit(renderList.jobs[Number(ej.dataset.ej)]); return; }
+  var ek=e.target.closest('[data-ek]'); if(ek&&E){ if($('edloc'))E.loc=$('edloc').value; var k=ek.dataset.ek,v=ek.dataset.v;
+    if(k==='who') tog(E.who,v); else if(k==='hours'){E.hours=Number(v); if(E.hours===24)E.time='整天'; else if(E.time==='整天')E.time=null;} else E[k]=v;
+    renderEdit(E.j); return; }
+  if(e.target.id==='edCancel'){ E=null; renderList(); return; }
+  if(e.target.id==='edSave'&&E){ E.loc=$('edloc').value; var er=$('ederr');
+    var miss=!E.who.length?'請選誰去':!E.date?'請選日期':(E.hours!==24&&!E.time)?'請選幾點開始':'';
+    if(miss){er.textContent=miss;er.hidden=false;return;}
+    var sb=e.target; sb.disabled=true; sb.textContent='儲存中…';
+    google.script.run.withSuccessHandler(function(){ E=null; load(); })
+      .withFailureHandler(function(err){ sb.disabled=false; sb.textContent='儲存修改'; er.textContent=(err&&err.message)||'沒改成功，再按一次'; er.hidden=false; })
+      .staffUpdate(PIN,E.j.id,E.j.s,{who:E.who,date:E.date,time:E.hours===24?'整天':E.time,hours:E.hours,loc:E.loc});
+    return; }
+  var mj=e.target.closest('[data-mj]'); if(mj){ S.meds=[]; renderMedLog(renderList.jobs[Number(mj.dataset.mj)]); return; }
+  if(e.target.id==='medBack'){ S.meds=[]; renderList(); return; }
+  if(e.target.id==='medSave'){ var er=$('err'), miss=S.meds.length?medsMissing():'請至少選一項藥或材料'; if(miss){er.textContent=miss;er.hidden=false;return;}
+    var sv=e.target, jm=renderMedLog.j; sv.disabled=true; sv.textContent='儲存中…';
+    google.script.run.withSuccessHandler(function(){ S.meds=[]; $('app').innerHTML='<div class="card"><b>✓ 用藥已記錄</b><div>已寫進「用藥紀錄」表和日曆</div></div><button class="btn b-back" id="medBack">回已排的工作</button>'; })
+      .withFailureHandler(function(x){ sv.disabled=false; sv.textContent='儲存用藥紀錄'; er.textContent=(x&&x.message)||'沒存成功，再按一次'; er.hidden=false; })
+      .staffLogMeds(PIN,jm.id,jm.s,S.meds,$('saveMeds')?$('saveMeds').checked:false);
+    return; }
+  if(medClick(e)){ if(renderMedLog.j && $('medSave')) renderMedLog(renderMedLog.j); else render(); return; }
+  var dl=e.target.closest('.del:not(.delall):not(.medb)');
+  if(dl){ var box=dl.parentElement;
+    if(!dl.classList.contains('sure')){ dl.classList.add('sure'); dl.textContent='確定刪除'; var c=document.createElement('button'); c.className='cancel'; c.textContent='不要刪'; box.appendChild(c); return; }
+    var j=renderList.jobs[Number(dl.dataset.i)]; dl.disabled=true; dl.textContent='刪除中…';
+    google.script.run.withSuccessHandler(function(){ load(); }).withFailureHandler(function(err){ dl.disabled=false; dl.textContent=(err&&err.message)||'沒刪成功，再按一次'; }).staffDelete(PIN,j.id,j.s);
+    return; }
+  var cc=e.target.closest('.cancel'); if(cc){renderList();return;}
+  if(e.target.id==='rmStore'){ var rb=e.target, st=D.stores[Number(S.storeIdx)];
+    if(!rb.classList.contains('sure')){rb.classList.add('sure');rb.textContent='確定移除「'+st.name+'」？再按一次';return;}
+    rb.disabled=true; rb.textContent='移除中…';
+    google.script.run.withSuccessHandler(function(){S.storeIdx=null;S._sameStore=false;load();}).withFailureHandler(function(err){rb.disabled=false;rb.textContent=(err&&err.message)||'沒移除成功';}).staffRemoveStore(PIN,st.row,st.name);
+    return; }
+  var da=e.target.closest('.delall');
+  if(da){ var jj=renderList.jobs[Number(da.dataset.i)];
+    if(!da.classList.contains('sure')){da.classList.add('sure');da.textContent='確定刪掉之後全部';return;}
+    da.disabled=true; da.textContent='刪除中…';
+    google.script.run.withSuccessHandler(function(){load();}).withFailureHandler(function(err){da.disabled=false;da.textContent=(err&&err.message)||'沒刪成功';}).staffDelete(PIN,jj.id,jj.s,true);
+    return; }
+  var cf=e.target.closest('[data-cf]'); if(cf){S.cat=cf.dataset.cf==='全部'?null:cf.dataset.cf; render(); return;}
+  if(e.target.id==='catEdit'){S.catEdit=S.catEdit?null:(D.cats||[]).map(function(c){return {old:c,name:c};}); render(); return;}
+  if(e.target.id==='catCancel'){S.catEdit=null; render(); return;}
+  var cd=e.target.closest('[data-cdel]'); if(cd&&S.catEdit){var c=S.catEdit[Number(cd.dataset.cdel)]; if(c.old){c.del=!c.del;} else S.catEdit.splice(Number(cd.dataset.cdel),1); render(); return;}
+  if(e.target.id==='addcat'&&S.catEdit){var nc=($('newcat').value||'').trim().slice(0,20); if(nc)S.catEdit.push({old:'',name:nc}); render(); return;}
+  if(e.target.id==='catSave'&&S.catEdit){var sv=e.target, ce=$('caterr'); sv.disabled=true; sv.textContent='儲存中…';
+    var list=S.catEdit.map(function(c){return {old:c.old,name:c.del?'':c.name};});
+    google.script.run.withSuccessHandler(function(){S.catEdit=null; S.cat=null; load();}).withFailureHandler(function(x){sv.disabled=false; sv.textContent='儲存分類'; ce.textContent=(x&&x.message)||'沒存成功'; ce.hidden=false;}).staffSaveCats(PIN,list);
+    return;}
+  if(e.target.id==='markWon'&&isQ()){var mw=e.target, q=D.quotes[Number(S.storeIdx.slice(1))], we=$('wonerr'); mw.disabled=true; mw.textContent='更新中…';
+    google.script.run.withSuccessHandler(function(){q.won=true; q.status='成交'; q.justWon=true; render();})
+      .withFailureHandler(function(x){mw.disabled=false; mw.textContent='改成已成交'; we.textContent=(x&&x.message)||'沒改成功，再按一次'; we.hidden=false;}).staffMarkWon(PIN,q.row,q.no);
+    return;}
+  if(e.target.id==='ctadd'){ var ct=$('cth').value+':'+$('ctm').value;
+    if(E&&TAB==='list'){ if($('edloc'))E.loc=$('edloc').value; E.time=ct; renderEdit(E.j); }
+    else { if(S.times.indexOf(ct)<0) S.times.push(ct); render(); } return; }
+  if(e.target.id==='addsvc'){var nv=($('newsvc').value||'').trim().slice(0,20); if(nv&&S.services.indexOf(nv)<0)S.services.push(nv); $('newsvc').value=''; render(); return;}
+  var tb2=e.target.closest('[data-t]'); if(tb2&&!tb2.disabled&&TAB==='new'){tog(S[tb2.dataset.t],tb2.dataset.v); render(); return;}
+  var b=e.target.closest('.opt');
+  if(b&&!b.disabled){var k=b.dataset.k,v=b.dataset.v;
+    if(k==='hours')v=Number(v);
+    if(k==='storeIdx'){S._sameStore=false; var st=v!=='new'?D.stores[Number(v)]:null; if(st&&st.service&&D.services.indexOf(st.service)>=0&&!S.services.length)S.services=[st.service];}
+    S[k]=v; render(); return;}
+  if(e.target.id==='go')submit();
+});
+function submit(){
+  if(!FRESH){var g0=$('go');g0.disabled=true;g0.textContent='最新行程讀取中，讀到就排…';WAIT=submit;return;}
+  var err=$('err'), f={pin:PIN,workers:S.workers.slice(),services:S.services.slice(),dates:S.dates.slice(),times:S.hours===24?['整天']:S.times.slice(),hours:S.hours,
+    store:$('store')?$('store').value:'',address:$('address')?$('address').value:'',phone:$('phone')?$('phone').value:'',note:$('note').value,
+    saveStore:$('saveStore')?$('saveStore').checked:false,cat:$('scat')?$('scat').value:'',customName:$('cname')?$('cname').value:'',customEmail:$('cmail')?$('cmail').value:'',
+    caseNo:S.caseIdx!==null&&D.cases&&D.cases[Number(S.caseIdx)]?D.cases[Number(S.caseIdx)].no:'',meds:S.meds,saveMeds:$('saveMeds')?$('saveMeds').checked:false,storeRow:S.storeIdx!=='new'&&S.storeIdx!==null&&!isQ()?D.stores[Number(S.storeIdx)].row:0};
+  var onlySales=f.services.indexOf('跑業務')>=0||(f.services.length===1&&f.services[0]==='採購材料');
+  var miss=!f.workers.length?'請選誰去':(f.workers.indexOf('外派')>=0&&!f.customName.trim())?'請填外派人員名字':(!f.store.trim()&&!onlySales)?'請選店家（跑業務、採購可不選）':!f.services.length?'請選要做什麼':!f.dates.length?'請選日期':!f.times.length?'請選幾點開始':f.dates.length*f.times.length>20?'一次最多排 20 筆':medsMissing();
+  if(miss){err.textContent=miss;err.hidden=false;return;}
+  var go=$('go');go.disabled=true;go.textContent='排程中…';
+  google.script.run.withSuccessHandler(function(r){done(f,r);}).withFailureHandler(function(e){go.disabled=false;go.textContent='排進日曆';err.textContent=(e&&e.message)||'沒排成功，再按一次';err.hidden=false;}).staffBook(f);
+}
+function done(f,r){
+  var lines=r.slots.map(function(x){var p=x.split(' '),dd=p[0].split('-'),wd=wkOf(p[0]);return (dd[0]!==today().slice(0,4)?dd[0]+'/':'')+Number(dd[1])+'/'+Number(dd[2])+'（'+WK[wd]+'）'+p[1];});
+  var day=lines.join('\n📅 ');
+  var msg='您好，這裡是曙光除蟲 🌅\n已幫您安排服務：\n📅 '+day+'\n🏠 '+(f.store.trim()||'')+'\n🧰 '+f.services.join('、')+'\n👷 負責師傅：'+r.worker+'\n\n師傅出發前會再聯絡您。需要改時間，直接回覆這則訊息就可以，謝謝！';
+  var tel=(f.phone||'').replace(/[^\d+]/g,'');
+  window.scrollTo(0,0);
+  $('app').innerHTML='<div class="card"><b style="font-size:1.2rem">✓ 已排進日曆</b><div>共 '+r.count+' 筆｜'+esc(r.worker+'｜'+f.store+(f.caseNo?'｜'+f.caseNo:''))+'</div></div>'+
+    '<section><h2>通知客人</h2><div class="msg" id="msg">'+esc(msg)+'</div></section>'+
+    '<button class="btn b-copy" id="copyMsg">複製通知（貼到 LINE 官方帳號）</button>'+
+    '<a class="btn b-line" href="https://line.me/R/share?text='+encodeURIComponent(msg)+'">用我的 LINE 傳</a>'+
+    (tel?'<a class="btn b-sms" href="sms:'+tel+'&body='+encodeURIComponent(msg)+'">傳簡訊給 '+esc(f.phone)+'</a>':'')+
+    '<button class="btn b-back" id="again">再排一筆</button>';
+  $('copyMsg').onclick=function(){var b=this;navigator.clipboard.writeText(msg).then(function(){b.textContent='已複製，去 LINE 貼上';}).catch(function(){var r=document.createRange();r.selectNodeContents($('msg'));var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='已選取，按「拷貝」';});};
+  $('again').onclick=function(){S={workers:S.workers,storeIdx:null,caseIdx:null,services:[],dates:[],times:[],hours:1,meds:[]};load();};
+}
+load();
+</script></body></html>
