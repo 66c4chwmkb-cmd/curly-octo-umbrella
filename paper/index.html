@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>紙本施作計畫書</title><meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="紙本計畫書">
+<link rel="apple-touch-icon" href="../icon.png">
+<style>
+:root{--n:#17495A;--o:#E8702A}
+*{box-sizing:border-box}
+body{font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;margin:0;background:#F3F5F7;color:#111;font-size:16px}
+header{background:var(--n);color:#fff;padding:12px 14px;position:sticky;top:0;z-index:5}
+header b{font-size:18px}header small{display:block;font-size:12px;opacity:.85;margin-top:3px}
+.card{background:#fff;margin:10px 12px;border-radius:10px;padding:12px 14px;box-shadow:0 1px 2px #0001}
+h3{margin:0 0 8px;color:var(--n);font-size:16px;border-left:4px solid var(--o);padding-left:8px}
+label.l{display:block;font-size:13px;color:#555;margin:8px 0 3px}
+input,select,textarea{width:100%;font-size:16px;padding:10px;border:1px solid #ccd;border-radius:8px;background:#fff;font-family:inherit}
+textarea{min-height:64px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{border:1px solid #ccd;border-radius:18px;padding:7px 12px;font-size:15px;background:#fff}
+.chips input{display:none}.chips label:has(input:checked){background:var(--n);color:#fff;border-color:var(--n)}
+.btn{display:block;width:100%;padding:14px;font-size:17px;font-weight:700;border:0;border-radius:10px;margin-top:10px;font-family:inherit}
+.pri{background:var(--o);color:#fff}.sec{background:#E6ECEF;color:var(--n)}
+.hint{font-size:12px;color:#888;margin-top:4px}
+#msg{font-size:14px;color:#555;margin-top:6px}
+.dose{display:grid;grid-template-columns:1fr 110px;gap:6px;align-items:center;font-size:15px}
+.dose input{padding:8px}
+#pvwrap{margin:10px 12px 30px;overflow:hidden}
+#pv{transform-origin:0 0}
+/* ===== 計畫書本體（照紙本範本） ===== */
+.sheet{width:794px;min-height:1123px;background:#fff;padding:40px 52px 30px;color:#000;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.45;box-shadow:0 1px 4px #0002}
+.sheet h1{text-align:center;margin:0;font-size:30px;line-height:1.35;font-weight:800;letter-spacing:1px}
+.sheet .hd{display:grid;grid-template-columns:1.25fr 1fr;margin:8px 0 10px 40px;font-size:15.5px;line-height:1.55}
+.sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+.sheet td{border:1px solid #000;padding:4px 3px;vertical-align:middle;font-size:15px;word-break:break-all}
+.sheet .tall td{height:52px}
+.sheet .top{vertical-align:top;text-align:center}
+.sheet .c{text-align:center}
+.sheet .g{background:#E3E3E3;text-align:center}
+.sheet .b{font-weight:700}
+.sheet .blk td{vertical-align:top;padding:5px 3px}
+.sheet .ind{padding-left:24px}
+.sheet .bx{font-size:15px;margin-right:12px;white-space:nowrap;display:inline-block}
+.sheet .ul{display:inline-block;border-bottom:1px solid #000;min-width:28px;text-align:center;padding:0 2px}
+.sheet .sm{font-size:12px}
+@media print{
+ @page{size:A4;margin:0}
+ body{background:#fff}
+ header,.card,#msg{display:none!important}
+ #pvwrap{margin:0;overflow:visible;height:auto!important}
+ #pv{transform:none!important}
+ .sheet{box-shadow:none;min-height:0;height:296mm;page-break-after:avoid}
+}
+</style></head><body>
+<header><b>紙本施作計畫書</b><small>選客戶 → 確認內容 → 下載 PDF／Word 或直接列印（一式兩份）</small></header>
+
+<div class="card">
+ <h3>1. 選客戶</h3>
+ <input id="q" placeholder="打字搜尋客戶（名稱、電話、地址）" autocomplete="off">
+ <select id="cust" style="margin-top:6px"><option value="">（空白表，全部手寫）</option></select>
+ <div id="msg">客戶名單讀取中…（可以先填）</div>
+</div>
+
+<div class="card">
+ <h3>2. 確認內容</h3>
+ <label class="l">客戶名稱</label><input id="f名稱">
+ <div class="row"><div><label class="l">聯絡人</label><input id="f聯絡人"></div><div><label class="l">電話</label><input id="f電話" inputmode="tel"></div></div>
+ <label class="l">施作地點</label><input id="f地址">
+ <div class="row"><div><label class="l">施作日期</label><input id="f日期" type="date"></div><div><label class="l">時間</label><input id="f時間" type="time" value="09:00"></div></div>
+ <div class="hint">日期清空＝紙本留空手寫</div>
+ <label class="l">施作範圍及內容</label><textarea id="f範圍"></textarea>
+ <div class="row"><div><label class="l">每次費用（新台幣）</label><input id="f費用" inputmode="numeric"></div><div><label class="l">施作總坪數</label><input id="f坪數" inputmode="decimal"></div></div>
+ <label class="l">防治對象</label><div class="chips" id="c對象"></div>
+ <input id="f對象其它" placeholder="其它（例：白蟻）" style="margin-top:6px">
+ <label class="l">施作次數</label>
+ <div class="row"><select id="f次數"><option value="once">一次施作</option><option value="m">定期－每月</option><option value="q">定期－每季</option><option value="h">定期－每半年</option><option value="">都不勾</option></select><input id="f次" inputmode="numeric" placeholder="幾次" style="max-width:90px"></div>
+ <label class="l">使用劑量（空白＝現場手寫）</label><div class="dose" id="c藥劑"></div>
+ <label class="l">作業方式</label><div class="chips" id="c方式"></div>
+ <input id="f方式其他" placeholder="其他作業方式" style="margin-top:6px">
+ <label class="l">使用器具</label><div class="chips" id="c器具"></div>
+ <button class="btn pri" id="bPdf">下載 PDF</button>
+ <button class="btn sec" id="bDoc">下載 Word</button>
+ <button class="btn sec" id="bPrint">直接列印</button>
+ <div class="hint">列印請選 A4、一式兩份（公司、客戶各一份）。客戶簽名後才可以施作。</div>
+</div>
+
+<div id="pvwrap"><div id="pv"></div></div>
+
+<script>
+/* 資料：沿用出單頁的資料通道（getBase 的客戶名單），手機有存過就先用，背景再讀最新 */
+var API_URL="https://script.google.com/macros/s/AKfycbwtMkwbefstYHGomPgZr9sIZxf9DbZVKWDk3C69pF2WcnNDMoiMLa7NZcrYKKYYtg24/exec",BK="dawnChudanBase";
+var 對象=["蟑螂","老鼠","跳蚤","蚊子","蒼蠅","螞蟻","蛾蚋"];
+var 方式=["殘效噴灑","空間煙霧","空間冷霧 ULV","隙縫處理","蟑螂餌劑","殺菌處理","鼠藥","黏鼠板","鼠餌站","毒餌誘殺"];
+var 器具=["電動噴霧機","手壓噴霧機","熱式煙霧機","冷式噴霧機","高壓廣域噴霧機","高壓噴霧機","手推高壓噴霧","靜音煙霧機","隙縫處理器","鼓風動力噴霧機"];
+/* 範本上的六個藥劑格（照紙本順序：一列三個） */
+var 藥=[{n:"斯普尼",k:/斯普尼|芬普尼/},{n:"特滅多/滅蟻多乳劑",k:/特滅多|滅蟻多/},{n:"蟑味鮮/艾克司餌劑",k:/蟑味鮮|艾克司/},
+        {n:"賽寧淨蟲",k:/賽寧/},{n:"達特安",k:/達特安|大特安|達特南/},{n:"一錠鼠餌劑",k:/一錠|伏滅鼠/}];
+var CUST=[];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function chips(id,list,pre){$(id).innerHTML=list.map(function(x,i){return '<label><input type="checkbox" value="'+esc(x)+'">'+esc(x)+'</label>'}).join("")}
+function setChips(id,vals){[].forEach.call($(id).querySelectorAll("input"),function(i){i.checked=vals.indexOf(i.value)>=0})}
+function getChips(id){return [].filter.call($(id).querySelectorAll("input"),function(i){return i.checked}).map(function(i){return i.value})}
+function ui(){
+ chips("c對象",對象);chips("c方式",方式);chips("c器具",器具);
+ $("c藥劑").innerHTML=藥.map(function(d,i){return '<span>'+esc(d.n)+'</span><input id="d'+i+'" placeholder="劑量">'}).join("");
+ var t=new Date();$("f日期").value=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2);
+ document.addEventListener("input",render);document.addEventListener("change",function(e){if(e.target.id==="cust")pick();else render()});
+ $("q").addEventListener("input",fillList);
+ $("bPdf").onclick=dlPdf;$("bDoc").onclick=dlDoc;$("bPrint").onclick=function(){render();window.print()};
+ window.addEventListener("resize",fit);
+ pick();
+}
+function fillList(){
+ var q=$("q").value.trim(),cur=$("cust").value,sel=$("cust");
+ var list=CUST.filter(function(c){return !q||[c["客戶名稱"],c["電話"],c["地址"],c["抬頭"]].join(" ").indexOf(q)>=0});
+ sel.innerHTML='<option value="">（空白表，全部手寫）</option>'+list.map(function(c){return '<option'+(c["客戶名稱"]===cur?' selected':'')+'>'+esc(c["客戶名稱"])+'</option>'}).join("");
+ if(q&&list.length===1&&sel.value!==list[0]["客戶名稱"]){sel.value=list[0]["客戶名稱"];pick()}
+}
+function gotBase(b){if(!b||!b.customers)return;
+ CUST=b.customers.filter(function(c){return c["客戶名稱"]}).sort(function(a,b){return String(b["最後施作日"]||"").localeCompare(String(a["最後施作日"]||""))});
+ fillList();$("msg").textContent="共 "+CUST.length+" 位客戶（依最近施作排序）";}
+/* 依客戶主檔帶入；都可以再改 */
+function pick(){
+ var c=CUST.filter(function(x){return x["客戶名稱"]===$("cust").value})[0]||{};
+ $("f名稱").value=c["客戶名稱"]||"";$("f聯絡人").value=c["聯絡人"]||"";$("f電話").value=c["電話"]||"";$("f地址").value=c["地址"]||"";
+ $("f坪數").value=c["面積"]||"";
+ var rng=String(c["範圍"]||"").trim(),me=String(c["施作方法"]||"");
+ $("f範圍").value=c["客戶名稱"]?("1、"+(rng?rng+(/噴/.test(me)?"殘效藥劑噴灑。":"。"):"全區域殘效藥劑噴灑。")):"";
+ var fee="",m=String(c["施作項目"]||"").split(/\n/)[0].match(/／\s*([\d,]+)\s*$/);if(m)fee=m[1].replace(/,/g,"");
+ $("f費用").value=fee?Number(fee).toLocaleString():"";
+ var tg=String(c["防治對象"]||"").split(/[、,，\s\/／]+/).filter(Boolean);
+ setChips("c對象",tg);$("f對象其它").value=tg.filter(function(x){return 對象.indexOf(x)<0}).join("、");
+ var ty=String(c["施作類型"]||"");
+ if(/月/.test(ty)&&!/3個月|三個月|6個月|六個月/.test(ty)){$("f次數").value="m";$("f次").value=(ty.match(/(\d+)\s*次/)||[,"1"])[1]}
+ else if(/季|3個月|三個月/.test(ty)){$("f次數").value="q";$("f次").value="1"}
+ else if(/半年|6個月|六個月/.test(ty)){$("f次數").value="h";$("f次").value="1"}
+ else if(c["客戶名稱"]){$("f次數").value="once";$("f次").value=""}
+ else {$("f次數").value="";$("f次").value=""}
+ /* 預計藥劑：每行「品名／許可證／劑型／稀釋／用量」，取最後一格當劑量 */
+ 藥.forEach(function(d,i){$("d"+i).value=""});
+ String(c["預計藥劑"]||"").split(/\n/).forEach(function(line){if(!line.trim())return;var p=line.split("／");
+  藥.forEach(function(d,i){if(d.k.test(p[0])){var q=String(p[p.length-1]||"").trim();
+   if(q&&/^[\d.]+$/.test(q))q+=(/餌/.test(line)?" 克":" ml");else q=q.replace(/g$/i," 克");$("d"+i).value=q}})});
+ var ms=[];方式.forEach(function(x){if(me.indexOf(x.replace(" ULV",""))>=0)ms.push(x)});
+ if(/誘餌盒|餌站/.test(me))ms.push("鼠餌站");if(/黏鼠|捕鼠/.test(me))ms.push("黏鼠板");if(/毒餌/.test(me))ms.push("毒餌誘殺");if(/煙霧/.test(me))ms.push("空間煙霧");if(/冷霧/.test(me))ms.push("空間冷霧 ULV");
+ setChips("c方式",ms);
+ var other=me.split(/[、,，]+/).map(function(s){return s.trim()}).filter(function(s){return s&&!/噴灑|誘餌盒|捕鼠|黏鼠|餌站|毒餌|煙霧|冷霧|隙縫|餌劑|殺菌|鼠藥/.test(s)});
+ $("f方式其他").value=other.join("、");
+ setChips("c器具",/噴灑|噴/.test(me)?["電動噴霧機"]:[]);
+ render();
+}
+function bx(on,t){return '<span class="bx">'+(on?"■":"□")+t+'</span>'}
+function roc(){var v=$("f日期").value,t=$("f時間").value||"";
+ if(!v)return "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;年&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;月&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;日&nbsp;&nbsp;&nbsp;&nbsp;時&nbsp;&nbsp;&nbsp;&nbsp;分";
+ var p=v.split("-"),h=t?t.split(":"):["",""];
+ return (p[0]-1911)+" 年&nbsp;&nbsp;&nbsp; "+(+p[1])+" 月&nbsp;&nbsp; "+(+p[2])+" 日&nbsp;&nbsp;"+(h[0]?h[0]+" 時 "+h[1]+" 分":"&nbsp;&nbsp;&nbsp;&nbsp;時&nbsp;&nbsp;&nbsp;&nbsp;分")}
+function sheetHTML(){
+ var tg=getChips("c對象"),ot=$("f對象其它").value.trim(),ms=getChips("c方式"),mo=$("f方式其他").value.trim(),eq=getChips("c器具");
+ var fr=$("f次數").value,n=$("f次").value.trim()||"&nbsp;&nbsp;&nbsp;";
+ var fee=$("f費用").value.trim();
+ var ct=$("f聯絡人").value.trim(),ph=$("f電話").value.trim();
+ var dose=function(i){return esc($("d"+i).value.trim())||"&nbsp;"};
+ var u=function(v){return '<span class="ul">'+v+'</span>'};
+ var blank='<span class="ul" style="min-width:44px">&nbsp;</span>';
+ var h='';
+ h+='<div class="sheet"><h1>曙光除蟲有限公司<br>病媒防治施作企劃書</h1>';
+ h+='<div class="hd"><div>許可執照字號：環藥病媒字第 13-044 號</div><div>承辦業務：余竝帆先生</div><div>地址：屏東縣長治鄉中興路四九〇巷一號</div><div>聯絡電話：0932765849</div></div>';
+ h+='<table><colgroup><col style="width:15%"><col style="width:15%"><col style="width:20%"><col style="width:12%"><col style="width:19.5%"><col style="width:18.5%"></colgroup>';
+ h+='<tr class="tall"><td colspan="4">客戶名稱：'+esc($("f名稱").value)+'</td><td rowspan="4" class="top">公司簽章：</td><td rowspan="2" class="top">施做人員簽名：</td></tr>';
+ h+='<tr class="tall"><td colspan="4">聯絡人/電話：'+esc(ct)+(ct&&ph?" ":"")+esc(ph)+'</td></tr>';
+ h+='<tr class="tall"><td colspan="4">施作地點：'+esc($("f地址").value)+'</td><td rowspan="2" class="top">客戶代表簽章</td></tr>';
+ h+='<tr class="tall"><td colspan="4">施作日期：&nbsp;&nbsp;&nbsp; '+roc()+'</td></tr>';
+ h+='<tr><td colspan="5" class="b" style="height:44px">施作範圍及內容：'+esc($("f範圍").value).replace(/\n/g,"<br>")+'</td><td rowspan="2" class="b" style="vertical-align:top">施作總坪數：<div class="c" style="font-weight:400;margin-top:6px">'+esc($("f坪數").value)+'&nbsp;坪</div></td></tr>';
+ h+='<tr><td colspan="5" class="b" style="height:34px">防治費用消毒防治施工費用每次計:新台幣'+(fee?" "+esc(fee)+" 元":"")+'</td></tr>';
+ h+='<tr><td colspan="6">防治對象：'+對象.map(function(x){return bx(tg.indexOf(x)>=0,x)}).join("")+'<span class="bx">'+(ot?"■":"□")+'其它'+(ot?u(esc(ot)):'<span class="ul" style="min-width:80px">&nbsp;</span>')+'</span></td></tr>';
+ h+='<tr><td colspan="6">施作次數：'+bx(fr==="once","一次施作")+bx(fr&&fr!=="once","定期維護：")+' 每月 '+(fr==="m"?u(n):blank)+' 次&nbsp;&nbsp; 每季'+(fr==="q"?u(n):blank)+'次&nbsp;&nbsp; 每半年'+(fr==="h"?u(n):blank)+'次</td></tr>';
+ h+='<tr><td class="g">使用藥劑</td><td class="g">使用劑量</td><td class="g">使用藥劑</td><td class="g">使用劑量</td><td class="g">使用藥劑</td><td class="g">使用劑量</td></tr>';
+ h+='<tr style="height:40px"><td class="c">'+藥[0].n+'</td><td class="c">'+dose(0)+'</td><td class="c">'+藥[1].n+'</td><td class="c">'+dose(1)+'</td><td class="c">'+藥[2].n+'</td><td class="c">'+dose(2)+'</td></tr>';
+ h+='<tr style="height:40px"><td class="c">'+藥[3].n+'</td><td class="c">'+dose(3)+'</td><td class="c">'+藥[4].n+'</td><td class="c">'+dose(4)+'</td><td class="c">'+藥[5].n+'</td><td class="c">'+dose(5)+'</td></tr>';
+ h+='<tr class="blk"><td colspan="6"><div class="b">施作方法：</div><div style="margin-top:4px">1、作業方式:</div><div class="ind">'+方式.map(function(x){return bx(ms.indexOf(x)>=0,x)}).join("")+'<span class="bx">'+(mo?"■":"□")+'其他'+(mo?u(esc(mo)):'<span class="ul" style="min-width:150px">&nbsp;</span>')+'</span></div>';
+ h+='<div style="margin-top:6px">2、使用器具:</div><div class="ind">'+器具.map(function(x){return bx(eq.indexOf(x)>=0,x)}).join("")+'</div></td></tr>';
+ h+='<tr class="blk"><td colspan="6"><div class="b">施作時及施作後應注意事項：</div>1、施作前，請公告相關規定及消毒時間，非工作人員請避免進入施作區域。<br>2、妥善包裝或隔離食品、食具，如有水族箱，請覆蓋並停止打氣。<br>3、施藥完畢約1至2小時後，再打開門窗或空調通風，始可入內同時掃除蟲屍及清洗遭污染物品及處所。</td></tr>';
+ h+='<tr class="blk"><td colspan="6" style="text-align:justify"><div class="b">預防中毒及急救方法：</div>工作人員須著裝安全防護，施作前如有飼養寵物請先行帶離，並將所有食物及器材收拾妥善，避免直接接觸藥劑。 2.中毒症狀：如四肢無力、頭暈、冒冷汗、噁心、嘔吐及呼吸困難等症狀。 3.急救方式：如有以上中毒症狀發生，請立即將患者搬離現場移至通風處；若症狀無明顯改善，請攜帶施作藥劑之產品標示送醫治療。</td></tr>';
+ h+='</table></div>';
+ return h;
+}
+function render(){$("pv").innerHTML=sheetHTML();fit()}
+function fit(){var w=$("pvwrap").clientWidth||794,s=Math.min(1,w/794);$("pv").style.transform="scale("+s+")";$("pvwrap").style.height=(1123*s)+"px"}
+function fname(ext){var v=$("f日期").value,d=v?v.replace(/-/g,"."):"";var n=$("f名稱").value.trim()||"空白";return (d?d+" ":"")+n+"_施作計畫書."+ext}
+function save(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
+function dlDoc(){render();
+ /* Word 只認行內樣式：照 class 一格一格寫進去 */
+ var box=document.createElement("div");box.innerHTML=sheetHTML();var sh=box.firstChild;
+ sh.querySelector("h1").setAttribute("style","text-align:center;font-size:20pt;font-weight:bold;margin:0;line-height:1.25");
+ var hd=sh.querySelector(".hd"),hc=[].map.call(hd.children,function(x){return x.textContent});
+ hd.outerHTML='<table width="100%" style="width:100%;margin:2pt 0 4pt;border:none"><tr><td style="border:none;padding-left:24pt;font-size:11pt">'+hc[0]+'</td><td style="border:none;font-size:11pt">'+hc[1]+'</td></tr><tr><td style="border:none;padding-left:24pt;font-size:11pt">'+hc[2]+'</td><td style="border:none;font-size:11pt">'+hc[3]+'</td></tr></table>';
+ var t=sh.querySelectorAll("table")[1];t.setAttribute("width","100%");t.setAttribute("border","1");t.setAttribute("cellspacing","0");t.setAttribute("cellpadding","4");
+ t.setAttribute("style","width:100%;border-collapse:collapse;border:1px solid #000");
+ [].forEach.call(t.querySelectorAll("td"),function(td){var c=td.className,tr=td.parentNode.className,st=["border:1px solid #000","padding:2pt 3pt","font-size:10pt"];
+  var va=(/top/.test(c)||tr==="blk"||td.style.verticalAlign==="top")?"top":"middle",al=/\b(c|g|top)\b/.test(c)?"center":"left";
+  st.push("vertical-align:"+va,"text-align:"+al);if(/\bg\b/.test(c))st.push("background:#E3E3E3");if(/\bb\b/.test(c))st.push("font-weight:bold");
+  if(tr==="tall")st.push("height:22pt");else if(td.style.height)st.push("height:"+Math.round(parseFloat(td.style.height)*0.75)+"pt");
+  td.setAttribute("style",st.join(";"));td.setAttribute("valign",va);td.setAttribute("align",al);td.removeAttribute("class")});
+ [].forEach.call(sh.querySelectorAll("tr"),function(tr){if(tr.style.height)tr.style.height=Math.round(parseFloat(tr.style.height)*0.75)+"pt";tr.removeAttribute("class")});
+ [].forEach.call(sh.querySelectorAll(".ul"),function(x){x.setAttribute("style","text-decoration:underline")});
+ [].forEach.call(sh.querySelectorAll(".bx"),function(x){x.setAttribute("style","margin-right:8pt")});
+ [].forEach.call(sh.querySelectorAll(".ind"),function(x){x.setAttribute("style","margin-left:14pt")});
+ [].forEach.call(sh.querySelectorAll(".b"),function(x){if(x.tagName==="DIV")x.setAttribute("style","font-weight:bold")});
+ var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page WordSection1{size:21cm 29.7cm;margin:0.8cm 1.1cm 0.6cm}div.WordSection1{page:WordSection1}body{font-family:"Microsoft JhengHei","PingFang TC",sans-serif;font-size:10.5pt}</style></head><body><div class="WordSection1">'+sh.innerHTML+'</div></body></html>';
+ save(new Blob(["﻿"+html],{type:"application/msword"}),fname("doc"))}
+var H2P="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+function dlPdf(){render();var b=$("bPdf");b.disabled=true;b.textContent="PDF 產生中…";
+ var go=function(){var box=document.createElement("div");box.style.cssText="position:fixed;left:-10000px;top:0";box.innerHTML=sheetHTML();document.body.appendChild(box);
+  var el=box.firstChild;el.style.boxShadow="none";
+  window.html2pdf().set({margin:0,filename:fname("pdf"),image:{type:"jpeg",quality:0.95},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"px",format:[794,1123],hotfixes:["px_scaling"]}}).from(el).save()
+  .then(function(){box.remove();b.disabled=false;b.textContent="下載 PDF"},function(e){box.remove();b.disabled=false;b.textContent="下載 PDF";alert("PDF 產生失敗，請改用「直接列印」："+e)})};
+ if(window.html2pdf)return go();var s=document.createElement("script");s.src=H2P;s.onload=go;s.onerror=function(){b.disabled=false;b.textContent="下載 PDF";$("msg").textContent="PDF 工具載入失敗，請改用「直接列印」或 Word"};document.head.appendChild(s)}
+/* 啟動：畫面先出來，客戶名單用手機存的，背景再讀最新 */
+(function(){ui();var boot=null;try{boot=JSON.parse(localStorage.getItem(BK)||"null")}catch(e){}if(boot)gotBase(boot);
+ fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:"getBase",args:[]})}).then(function(r){return r.json()})
+ .then(function(j){if(!j.ok)throw new Error(j.error);try{localStorage.setItem(BK,JSON.stringify(j.data))}catch(e){}gotBase(j.data)})
+ .catch(function(e){if(!CUST.length)$("msg").textContent="客戶名單讀取失敗："+e.message+"（重新整理再試）"});
+})();
+</script>
+</body></html>
