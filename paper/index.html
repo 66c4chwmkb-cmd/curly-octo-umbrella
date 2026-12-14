@@ -70,7 +70,7 @@ textarea{min-height:64px}
  <div class="row"><div><label class="l">施作日期</label><input id="f日期" type="date"></div><div><label class="l">時間</label><input id="f時間" type="time" value="09:00"></div></div>
  <div class="hint">日期清空＝紙本留空手寫</div>
  <label class="l">施作範圍及內容</label><textarea id="f範圍"></textarea>
- <div class="row"><div><label class="l">每次費用（不帶入，要寫再填）</label><input id="f費用" inputmode="numeric"></div><div><label class="l">施作總坪數</label><input id="f坪數" inputmode="decimal"></div></div>
+ <label class="l">施作總坪數</label><input id="f坪數" inputmode="decimal">
  <label class="l">防治對象</label><div class="chips" id="c對象"></div>
  <input id="f對象其它" placeholder="其它（例：白蟻）" style="margin-top:6px">
  <label class="l">施作次數</label>
@@ -130,7 +130,6 @@ function pick(){
  $("f坪數").value=c["面積"]||"";
  var rng=String(c["範圍"]||"").trim(),me=String(c["施作方法"]||"");
  $("f範圍").value=c["客戶名稱"]?("1、"+(rng?rng+(/噴/.test(me)?"殘效藥劑噴灑。":"。"):"全區域殘效藥劑噴灑。")):"";
- $("f費用").value=""; /* 12/14 fish：紙本不帶金額，要寫再自己填 */
  var tg=String(c["防治對象"]||"").split(/[、,，\s\/／]+/).filter(Boolean);
  setChips("c對象",tg);$("f對象其它").value=tg.filter(function(x){return 對象.indexOf(x)<0}).join("、");
  var ty=String(c["施作類型"]||"");
@@ -163,7 +162,6 @@ function allSheets(){return copies().map(sheetHTML).join("")}
 function sheetHTML(lbl){
  var tg=getChips("c對象"),ot=$("f對象其它").value.trim(),ms=getChips("c方式"),mo=$("f方式其他").value.trim(),eq=getChips("c器具");
  var fr=$("f次數").value,n=$("f次").value.trim()||"&nbsp;&nbsp;&nbsp;";
- var fee=$("f費用").value.trim();
  var ct=$("f聯絡人").value.trim(),ph=$("f電話").value.trim();
  var dose=function(i){return esc($("d"+i).value.trim())||"&nbsp;"};
  var u=function(v){return '<span class="ul">'+v+'</span>'};
@@ -176,8 +174,7 @@ function sheetHTML(lbl){
  h+='<tr class="tall"><td colspan="4">聯絡人/電話：'+esc(ct)+(ct&&ph?" ":"")+esc(ph)+'</td></tr>';
  h+='<tr class="tall"><td colspan="4">施作地點：'+esc($("f地址").value)+'</td><td rowspan="2" class="top">客戶代表簽章</td></tr>';
  h+='<tr class="tall"><td colspan="4">施作日期：&nbsp;&nbsp;&nbsp; '+roc()+'</td></tr>';
- h+='<tr><td colspan="5" class="b" style="height:44px">施作範圍及內容：'+esc($("f範圍").value).replace(/\n/g,"<br>")+'</td><td rowspan="2" class="b" style="vertical-align:top">施作總坪數：<div class="c" style="font-weight:400;margin-top:6px">'+esc($("f坪數").value)+'&nbsp;坪</div></td></tr>';
- h+='<tr><td colspan="5" class="b" style="height:34px">防治費用消毒防治施工費用每次計:新台幣'+(fee?" "+esc(fee)+" 元":"")+'</td></tr>';
+ h+='<tr><td colspan="5" class="b" style="height:78px;vertical-align:top">施作範圍及內容：'+esc($("f範圍").value).replace(/\n/g,"<br>")+'</td><td class="b" style="vertical-align:top">施作總坪數：<div class="c" style="font-weight:400;margin-top:6px">'+esc($("f坪數").value)+'&nbsp;坪</div></td></tr>';
  h+='<tr><td colspan="6">防治對象：'+對象.map(function(x){return bx(tg.indexOf(x)>=0,x)}).join("")+'<span class="bx">'+(ot?"■":"□")+'其它'+(ot?u(esc(ot)):'<span class="ul" style="min-width:80px">&nbsp;</span>')+'</span></td></tr>';
  h+='<tr><td colspan="6">施作次數：'+bx(fr==="once","一次施作")+bx(fr&&fr!=="once","定期維護：")+' 每月 '+(fr==="m"?u(n):blank)+' 次&nbsp;&nbsp; 每季'+(fr==="q"?u(n):blank)+'次&nbsp;&nbsp; 每半年'+(fr==="h"?u(n):blank)+'次</td></tr>';
  h+='<tr><td class="g">使用藥劑</td><td class="g">使用劑量</td><td class="g">使用藥劑</td><td class="g">使用劑量</td><td class="g">使用藥劑</td><td class="g">使用劑量</td></tr>';
