@@ -27,7 +27,7 @@ textarea{min-height:64px}
 #pvwrap{margin:10px 12px 30px;overflow:hidden}
 #pv{transform-origin:0 0}
 /* ===== 計畫書本體（照紙本範本） ===== */
-.sheet{width:794px;min-height:1123px;background:#fff;padding:40px 52px 30px;color:#000;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.45;box-shadow:0 1px 4px #0002}
+.sheet{position:relative;width:794px;min-height:1123px;background:#fff;padding:40px 52px 30px;color:#000;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.45;box-shadow:0 1px 4px #0002}
 .sheet h1{text-align:center;margin:0;font-size:30px;line-height:1.35;font-weight:800;letter-spacing:1px}
 .sheet .hd{display:grid;grid-template-columns:1.25fr 1fr;margin:8px 0 10px 40px;font-size:15.5px;line-height:1.55}
 .sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
@@ -42,13 +42,15 @@ textarea{min-height:64px}
 .sheet .bx{font-size:15px;margin-right:12px;white-space:nowrap;display:inline-block}
 .sheet .ul{display:inline-block;border-bottom:1px solid #000;min-width:28px;text-align:center;padding:0 2px}
 .sheet .sm{font-size:12px}
+.sheet .lbl{position:absolute;right:52px;top:26px;border:1.5px solid #000;padding:2px 10px;font-size:14px;font-weight:700}
 @media print{
  @page{size:A4;margin:0}
  body{background:#fff}
  header,.card,#msg{display:none!important}
  #pvwrap{margin:0;overflow:visible;height:auto!important}
  #pv{transform:none!important}
- .sheet{box-shadow:none;min-height:0;height:296mm;page-break-after:avoid}
+ .sheet{box-shadow:none;min-height:0;height:296mm;overflow:hidden;page-break-after:always;break-after:page}
+ .sheet:last-child{page-break-after:auto;break-after:auto}
 }
 </style></head><body>
 <header><b>紙本施作計畫書</b><small>選客戶 → 確認內容 → 下載 PDF／Word 或直接列印（一式兩份）</small></header>
@@ -77,17 +79,19 @@ textarea{min-height:64px}
  <label class="l">作業方式</label><div class="chips" id="c方式"></div>
  <input id="f方式其他" placeholder="其他作業方式" style="margin-top:6px">
  <label class="l">使用器具</label><div class="chips" id="c器具"></div>
+ <label class="l">印幾聯</label>
+ <select id="f聯"><option value="1">一張（複寫聯單紙，印一次就有多聯）</option><option value="2" selected>二聯：印 2 張，標「公司存根聯／客戶收執聯」</option><option value="3">三聯：印 3 張，再加「施作人員聯」</option></select>
  <button class="btn pri" id="bPdf">下載 PDF</button>
  <button class="btn sec" id="bDoc">下載 Word</button>
  <button class="btn sec" id="bPrint">直接列印</button>
- <div class="hint">列印請選 A4、一式兩份（公司、客戶各一份）。客戶簽名後才可以施作。</div>
+ <div class="hint">列印請選 A4。客戶簽名後才可以施作。</div>
 </div>
 
 <div id="pvwrap"><div id="pv"></div></div>
 
 <script>
-/* 資料：沿用出單頁的資料通道（getBase 的客戶名單），手機有存過就先用，背景再讀最新 */
-var API_URL="https://script.google.com/macros/s/AKfycbwtMkwbefstYHGomPgZr9sIZxf9DbZVKWDk3C69pF2WcnNDMoiMLa7NZcrYKKYYtg24/exec",BK="dawnChudanBase";
+/* 資料：出單後端的 getPaper（要密碼，後端檢查）；通過後客戶名單存在手機，下次先用、背景再讀最新 */
+var API_URL="https://script.google.com/macros/s/AKfycbwtMkwbefstYHGomPgZr9sIZxf9DbZVKWDk3C69pF2WcnNDMoiMLa7NZcrYKKYYtg24/exec",PK="dawnPaperPin",BK="dawnPaperBase";
 var 對象=["蟑螂","老鼠","跳蚤","蚊子","蒼蠅","螞蟻","蛾蚋"];
 var 方式=["殘效噴灑","空間煙霧","空間冷霧 ULV","隙縫處理","蟑螂餌劑","殺菌處理","鼠藥","黏鼠板","鼠餌站","毒餌誘殺"];
 var 器具=["電動噴霧機","手壓噴霧機","熱式煙霧機","冷式噴霧機","高壓廣域噴霧機","高壓噴霧機","手推高壓噴霧","靜音煙霧機","隙縫處理器","鼓風動力噴霧機"];
@@ -106,7 +110,7 @@ function ui(){
  var t=new Date();$("f日期").value=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2);
  document.addEventListener("input",render);document.addEventListener("change",function(e){if(e.target.id==="cust")pick();else render()});
  $("q").addEventListener("input",fillList);
- $("bPdf").onclick=dlPdf;$("bDoc").onclick=dlDoc;$("bPrint").onclick=function(){render();window.print()};
+ $("bPdf").onclick=dlPdf;$("bDoc").onclick=dlDoc;$("bPrint").onclick=function(){render();$("pv").innerHTML=allSheets();window.print()};window.addEventListener("afterprint",render);
  window.addEventListener("resize",fit);
  pick();
 }
@@ -154,7 +158,10 @@ function roc(){var v=$("f日期").value,t=$("f時間").value||"";
  if(!v)return "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;年&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;月&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;日&nbsp;&nbsp;&nbsp;&nbsp;時&nbsp;&nbsp;&nbsp;&nbsp;分";
  var p=v.split("-"),h=t?t.split(":"):["",""];
  return (p[0]-1911)+" 年&nbsp;&nbsp;&nbsp; "+(+p[1])+" 月&nbsp;&nbsp; "+(+p[2])+" 日&nbsp;&nbsp;"+(h[0]?h[0]+" 時 "+h[1]+" 分":"&nbsp;&nbsp;&nbsp;&nbsp;時&nbsp;&nbsp;&nbsp;&nbsp;分")}
-function sheetHTML(){
+var LBL=["第一聯　公司存根聯","第二聯　客戶收執聯","第三聯　施作人員聯"];
+function copies(){var n=+$("f聯").value||1;return n<2?[""]:LBL.slice(0,n)}
+function allSheets(){return copies().map(sheetHTML).join("")}
+function sheetHTML(lbl){
  var tg=getChips("c對象"),ot=$("f對象其它").value.trim(),ms=getChips("c方式"),mo=$("f方式其他").value.trim(),eq=getChips("c器具");
  var fr=$("f次數").value,n=$("f次").value.trim()||"&nbsp;&nbsp;&nbsp;";
  var fee=$("f費用").value.trim();
@@ -163,7 +170,7 @@ function sheetHTML(){
  var u=function(v){return '<span class="ul">'+v+'</span>'};
  var blank='<span class="ul" style="min-width:44px">&nbsp;</span>';
  var h='';
- h+='<div class="sheet"><h1>曙光除蟲有限公司<br>病媒防治施作企劃書</h1>';
+ h+='<div class="sheet">'+(lbl?'<div class="lbl">'+lbl+'</div>':'')+'<h1>曙光除蟲有限公司<br>病媒防治施作企劃書</h1>';
  h+='<div class="hd"><div>許可執照字號：環藥病媒字第 13-044 號</div><div>承辦業務：余竝帆先生</div><div>地址：屏東縣長治鄉中興路四九〇巷一號</div><div>聯絡電話：0932765849</div></div>';
  h+='<table><colgroup><col style="width:15%"><col style="width:15%"><col style="width:20%"><col style="width:12%"><col style="width:19.5%"><col style="width:18.5%"></colgroup>';
  h+='<tr class="tall"><td colspan="4">客戶名稱：'+esc($("f名稱").value)+'</td><td rowspan="4" class="top">公司簽章：</td><td rowspan="2" class="top">施做人員簽名：</td></tr>';
@@ -184,13 +191,13 @@ function sheetHTML(){
  h+='</table></div>';
  return h;
 }
-function render(){$("pv").innerHTML=sheetHTML();fit()}
+function render(){$("pv").innerHTML=sheetHTML(copies()[0]);fit()}
 function fit(){var w=$("pvwrap").clientWidth||794,s=Math.min(1,w/794);$("pv").style.transform="scale("+s+")";$("pvwrap").style.height=(1123*s)+"px"}
 function fname(ext){var v=$("f日期").value,d=v?v.replace(/-/g,"."):"";var n=$("f名稱").value.trim()||"空白";return (d?d+" ":"")+n+"_施作計畫書."+ext}
 function save(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
 function dlDoc(){render();
  /* Word 只認行內樣式：照 class 一格一格寫進去 */
- var box=document.createElement("div");box.innerHTML=sheetHTML();var sh=box.firstChild;
+ var parts=copies().map(function(lbl){var box=document.createElement("div");box.innerHTML=sheetHTML();var sh=box.firstChild;
  sh.querySelector("h1").setAttribute("style","text-align:center;font-size:20pt;font-weight:bold;margin:0;line-height:1.25");
  var hd=sh.querySelector(".hd"),hc=[].map.call(hd.children,function(x){return x.textContent});
  hd.outerHTML='<table width="100%" style="width:100%;margin:2pt 0 4pt;border:none"><tr><td style="border:none;padding-left:24pt;font-size:11pt">'+hc[0]+'</td><td style="border:none;font-size:11pt">'+hc[1]+'</td></tr><tr><td style="border:none;padding-left:24pt;font-size:11pt">'+hc[2]+'</td><td style="border:none;font-size:11pt">'+hc[3]+'</td></tr></table>';
@@ -206,20 +213,36 @@ function dlDoc(){render();
  [].forEach.call(sh.querySelectorAll(".bx"),function(x){x.setAttribute("style","margin-right:8pt")});
  [].forEach.call(sh.querySelectorAll(".ind"),function(x){x.setAttribute("style","margin-left:14pt")});
  [].forEach.call(sh.querySelectorAll(".b"),function(x){if(x.tagName==="DIV")x.setAttribute("style","font-weight:bold")});
- var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page WordSection1{size:21cm 29.7cm;margin:0.8cm 1.1cm 0.6cm}div.WordSection1{page:WordSection1}body{font-family:"Microsoft JhengHei","PingFang TC",sans-serif;font-size:10.5pt}</style></head><body><div class="WordSection1">'+sh.innerHTML+'</div></body></html>';
+ if(lbl){var d=document.createElement("p");d.setAttribute("style","text-align:right;margin:0;font-size:11pt;font-weight:bold");d.textContent="【"+lbl+"】";sh.insertBefore(d,sh.firstChild)}
+ return sh.innerHTML});
+ var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page WordSection1{size:21cm 29.7cm;margin:0.8cm 1.1cm 0.6cm}div.WordSection1{page:WordSection1}body{font-family:"Microsoft JhengHei","PingFang TC",sans-serif;font-size:10.5pt}</style></head><body><div class="WordSection1">'+parts.join('<br clear="all" style="page-break-before:always">')+'</div></body></html>';
  save(new Blob(["﻿"+html],{type:"application/msword"}),fname("doc"))}
 var H2P="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
 function dlPdf(){render();var b=$("bPdf");b.disabled=true;b.textContent="PDF 產生中…";
- var go=function(){var box=document.createElement("div");box.style.cssText="position:fixed;left:-10000px;top:0";box.innerHTML=sheetHTML();document.body.appendChild(box);
-  var el=box.firstChild;el.style.boxShadow="none";
-  window.html2pdf().set({margin:0,filename:fname("pdf"),image:{type:"jpeg",quality:0.95},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"px",format:[794,1123],hotfixes:["px_scaling"]}}).from(el).save()
-  .then(function(){box.remove();b.disabled=false;b.textContent="下載 PDF"},function(e){box.remove();b.disabled=false;b.textContent="下載 PDF";alert("PDF 產生失敗，請改用「直接列印」："+e)})};
+ var go=function(){var box=document.createElement("div");box.style.cssText="position:fixed;left:-10000px;top:0";box.innerHTML=allSheets();document.body.appendChild(box);
+  var els=[].slice.call(box.children);els.forEach(function(e){e.style.boxShadow="none"});
+  var done=function(){box.remove();b.disabled=false;b.textContent="下載 PDF"};
+  var w=window.html2pdf().set({margin:0,filename:fname("pdf"),image:{type:"jpeg",quality:0.95},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff"},jsPDF:{unit:"px",format:[794,1123],hotfixes:["px_scaling"]}}).from(els[0]).toPdf();
+  els.slice(1).forEach(function(el){w=w.get("pdf").then(function(pdf){pdf.addPage()}).from(el).toContainer().toCanvas().toPdf()});
+  w.save().then(done,function(e){done();alert("PDF 產生失敗，請改用「直接列印」："+e)})};
  if(window.html2pdf)return go();var s=document.createElement("script");s.src=H2P;s.onload=go;s.onerror=function(){b.disabled=false;b.textContent="下載 PDF";$("msg").textContent="PDF 工具載入失敗，請改用「直接列印」或 Word"};document.head.appendChild(s)}
-/* 啟動：畫面先出來，客戶名單用手機存的，背景再讀最新 */
-(function(){ui();var boot=null;try{boot=JSON.parse(localStorage.getItem(BK)||"null")}catch(e){}if(boot)gotBase(boot);
- fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:"getBase",args:[]})}).then(function(r){return r.json()})
- .then(function(j){if(!j.ok)throw new Error(j.error);try{localStorage.setItem(BK,JSON.stringify(j.data))}catch(e){}gotBase(j.data)})
+/* 密碼：存在手機，錯了再問 */
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return ""}}
+function askPin(msg){return new Promise(function(res){var d=document.createElement("div");
+ d.style.cssText="position:fixed;inset:0;z-index:99;background:#0008;display:flex;align-items:center;justify-content:center;padding:20px";
+ d.innerHTML='<form style="background:#fff;border-radius:16px;padding:22px;width:min(340px,100%)"><b style="font-size:20px;color:#17495A">請輸入密碼</b>'+(msg?'<p style="color:#B7471A;margin:8px 0 0">'+msg+'</p>':'')+'<input type="password" inputmode="numeric" autocomplete="off" style="margin:14px 0;font-size:18px"><button class="btn pri" style="margin:0">進入</button></form>';
+ document.body.appendChild(d);var i=d.querySelector("input");setTimeout(function(){i.focus()},50);
+ d.querySelector("form").onsubmit=function(e){e.preventDefault();ls(PK,i.value.trim());d.remove();res()}})}
+function load(tries){
+ if(!ls(PK))return askPin("").then(function(){return load(tries)});
+ $("msg").textContent=CUST.length?$("msg").textContent:"客戶名單讀取中…（可以先填）";
+ return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:"getPaper",args:[ls(PK)]})}).then(function(r){return r.json()})
+ .then(function(j){if(j.ok){ls(BK,JSON.stringify(j.data));gotBase(j.data);return}
+  if(j.error==="密碼不對"){ls(PK,null);ls(BK,null);if(!CUST.length||tries<5){CUST=[];fillList();return askPin("密碼不對，請再輸入一次").then(function(){return load((tries||0)+1)})}}
+  throw new Error(j.error)})
  .catch(function(e){if(!CUST.length)$("msg").textContent="客戶名單讀取失敗："+e.message+"（重新整理再試）"});
-})();
+}
+/* 啟動：畫面先出來，有存過就先用，背景再讀最新 */
+(function(){ui();if(ls(PK)){var boot=null;try{boot=JSON.parse(ls(BK)||"null")}catch(e){}if(boot)gotBase(boot)}load(0)})();
 </script>
 </body></html>
