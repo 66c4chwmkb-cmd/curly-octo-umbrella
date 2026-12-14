@@ -53,7 +53,7 @@ textarea{min-height:64px}
  .sheet:last-child{page-break-after:auto;break-after:auto}
 }
 </style></head><body>
-<header><b>紙本施作計畫書</b><small>選客戶 → 確認內容 → 下載 PDF／Word 或直接列印（一式兩份）</small></header>
+<header><b>紙本施作計畫書</b><small>選客戶 → 確認內容 → 下載 PDF／Word 或直接列印</small></header>
 
 <div class="card">
  <h3>1. 選客戶</h3>
@@ -70,7 +70,7 @@ textarea{min-height:64px}
  <div class="row"><div><label class="l">施作日期</label><input id="f日期" type="date"></div><div><label class="l">時間</label><input id="f時間" type="time" value="09:00"></div></div>
  <div class="hint">日期清空＝紙本留空手寫</div>
  <label class="l">施作範圍及內容</label><textarea id="f範圍"></textarea>
- <div class="row"><div><label class="l">每次費用（新台幣）</label><input id="f費用" inputmode="numeric"></div><div><label class="l">施作總坪數</label><input id="f坪數" inputmode="decimal"></div></div>
+ <div class="row"><div><label class="l">每次費用（不帶入，要寫再填）</label><input id="f費用" inputmode="numeric"></div><div><label class="l">施作總坪數</label><input id="f坪數" inputmode="decimal"></div></div>
  <label class="l">防治對象</label><div class="chips" id="c對象"></div>
  <input id="f對象其它" placeholder="其它（例：白蟻）" style="margin-top:6px">
  <label class="l">施作次數</label>
@@ -130,8 +130,7 @@ function pick(){
  $("f坪數").value=c["面積"]||"";
  var rng=String(c["範圍"]||"").trim(),me=String(c["施作方法"]||"");
  $("f範圍").value=c["客戶名稱"]?("1、"+(rng?rng+(/噴/.test(me)?"殘效藥劑噴灑。":"。"):"全區域殘效藥劑噴灑。")):"";
- var fee="",m=String(c["施作項目"]||"").split(/\n/)[0].match(/／\s*([\d,]+)\s*$/);if(m)fee=m[1].replace(/,/g,"");
- $("f費用").value=fee?Number(fee).toLocaleString():"";
+ $("f費用").value=""; /* 12/14 fish：紙本不帶金額，要寫再自己填 */
  var tg=String(c["防治對象"]||"").split(/[、,，\s\/／]+/).filter(Boolean);
  setChips("c對象",tg);$("f對象其它").value=tg.filter(function(x){return 對象.indexOf(x)<0}).join("、");
  var ty=String(c["施作類型"]||"");
