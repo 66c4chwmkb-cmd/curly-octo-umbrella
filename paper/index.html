@@ -79,8 +79,7 @@ textarea{min-height:64px}
  <label class="l">作業方式</label><div class="chips" id="c方式"></div>
  <input id="f方式其他" placeholder="其他作業方式" style="margin-top:6px">
  <label class="l">使用器具</label><div class="chips" id="c器具"></div>
- <label class="l">印幾聯</label>
- <select id="f聯"><option value="1">一張（複寫聯單紙，印一次就有多聯）</option><option value="2" selected>二聯：印 2 張，標「公司存根聯／客戶收執聯」</option><option value="3">三聯：印 3 張，再加「施作人員聯」</option></select>
+ <div class="hint">固定印三聯：公司存根聯／客戶收執聯／施作人員聯（PDF、Word、列印都是 3 張）</div>
  <button class="btn pri" id="bPdf">下載 PDF</button>
  <button class="btn sec" id="bDoc">下載 Word</button>
  <button class="btn sec" id="bPrint">直接列印</button>
@@ -157,7 +156,7 @@ function roc(){var v=$("f日期").value,t=$("f時間").value||"";
  var p=v.split("-"),h=t?t.split(":"):["",""];
  return (p[0]-1911)+" 年&nbsp;&nbsp;&nbsp; "+(+p[1])+" 月&nbsp;&nbsp; "+(+p[2])+" 日&nbsp;&nbsp;"+(h[0]?h[0]+" 時 "+h[1]+" 分":"&nbsp;&nbsp;&nbsp;&nbsp;時&nbsp;&nbsp;&nbsp;&nbsp;分")}
 var LBL=["第一聯　公司存根聯","第二聯　客戶收執聯","第三聯　施作人員聯"];
-function copies(){var n=+$("f聯").value||1;return n<2?[""]:LBL.slice(0,n)}
+function copies(){return LBL.slice(0,3)} /* 12/14 fish：固定三聯 */
 function allSheets(){return copies().map(sheetHTML).join("")}
 function sheetHTML(lbl){
  var tg=getChips("c對象"),ot=$("f對象其它").value.trim(),ms=getChips("c方式"),mo=$("f方式其他").value.trim(),eq=getChips("c器具");
