@@ -41,7 +41,7 @@ label{display:block;font-weight:700;margin:6px 0 4px;font-size:.95rem}
 .msg{white-space:pre-line;background:var(--chip);border-radius:10px;padding:12px;font-size:.95rem}
 .btn{display:block;text-align:center;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:900;text-decoration:none;cursor:pointer;width:100%}
 .b-line{background:#06C755;color:#fff}.b-copy{background:var(--teal);color:#fff}.b-sms{background:var(--chip);color:var(--ink)}.b-back{background:var(--card);color:var(--ink);border:2px solid var(--line)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
 .tab{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
 .tab.on{background:var(--teal);border-color:var(--teal);color:#fff}
 .job{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
@@ -60,10 +60,13 @@ label{display:block;font-weight:700;margin:6px 0 4px;font-size:.95rem}
 .rm.sure{background:#B3261E;color:#fff}
 .dayh{font-weight:900;margin:6px 0 0}
 .loading{color:var(--muted);text-align:center;padding:30px 0}
+select.in{width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.lotl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.9rem}.lotl b{color:var(--teal)}.lotl.zero{opacity:.5}
+.warn{color:#B3261E;font-weight:700}.soon{color:#C25A00;font-weight:700}.ok{color:#2E7D4F;font-weight:700}
 </style></head>
 <body><div class="wrap">
 <div class="head"><b>曙光排工作</b><small>點按鈕排好，就會進日曆</small></div>
-<div class="tabs" id="tabs" hidden><button class="tab on" data-tab="new">＋ 排新工作</button><button class="tab" data-tab="list">已排的工作</button></div>
+<div class="tabs" id="tabs" hidden><button class="tab on" data-tab="new">＋ 排新工作</button><button class="tab" data-tab="list">已排的工作</button><button class="tab" data-tab="buy">購入藥劑</button></div>
 <p class="picked" id="sync" hidden style="text-align:center;margin:8px 0 0"></p>
 <div id="app" style="margin-top:16px"><p class="loading">讀取中…</p></div>
 </div>
@@ -81,6 +84,7 @@ var google={script:{get run(){var ok=function(){},fail=function(){};var r=new Pr
 <script>
 var WK=['日','一','二','三','四','五','六'], D=null, PIN='';
 var TAB='new';
+function show(){TAB==='list'?renderList():TAB==='buy'?renderBuy():render();}
 var S={workers:[],storeIdx:null,caseIdx:null,services:[],dates:[],times:[],hours:1,meds:[]};
 document.addEventListener('change',function(e){ if(e.target.id==='scat'&&$('saveStore'))$('saveStore').checked=true;
   if(e.target.id==='cmm'||e.target.id==='cmy'){ goMonth($('cmy').value+'-'+('0'+$('cmm').value).slice(-2)); return; }
@@ -121,14 +125,14 @@ function load(){
   var c=null;
   if(!D){try{c=JSON.parse(localStorage.getItem(CK)||'null');}catch(e){}}
   FRESH=false;
-  if(c&&c.stores){c.days=twDays();c.month=+c.days[0].date.slice(5,7);D=c;LOADED={};TOUCHED=false;$('tabs').hidden=false;TAB==='list'?renderList():render();bar('更新最新行程中…（可以先點）');}
+  if(c&&c.stores){c.days=twDays();c.month=+c.days[0].date.slice(5,7);D=c;LOADED={};TOUCHED=false;$('tabs').hidden=false;show();bar('更新最新行程中…（可以先點）');}
   else $('app').innerHTML='<p class="loading">讀取中…</p>';
   var cached=!!c;
   google.script.run.withSuccessHandler(function(d){
     try{localStorage.setItem('dawnPin',PIN);localStorage.setItem(CK,JSON.stringify(d));}catch(e){}
     var lost=cached&&remap(D,d);
     D=d;LOADED={};FRESH=true;bar('');$('tabs').hidden=false;
-    if(!cached||!TOUCHED||lost){TAB==='list'?renderList():render();}
+    if(!cached||!TOUCHED||lost){show();}
     if(WAIT){var w=WAIT;WAIT=null;var g=$('go');if(g){g.disabled=false;g.textContent='排進日曆';}if(!lost)w();}
   }).withFailureHandler(function(e){
     var m=(e&&e.message)||'';
@@ -355,7 +359,7 @@ function renderList(){
 }
 document.addEventListener('click',function(e){
   var cmb=e.target.closest('[data-cm]'); if(cmb){ if(!cmb.disabled) goMonth(ymAdd(CM||today().slice(0,7),Number(cmb.dataset.cm))); return; }
-  var tb=e.target.closest('.tab'); if(tb){TAB=tb.dataset.tab;renderMedLog.j=null;S.meds=[];document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===tb)}); TAB==='list'?renderList():render(); return;}
+  var tb=e.target.closest('.tab'); if(tb){TAB=tb.dataset.tab;BUY.ok='';renderMedLog.j=null;S.meds=[];document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===tb)}); show(); return;}
   var ej=e.target.closest('[data-ej]'); if(ej){ E=null; renderEdit(renderList.jobs[Number(ej.dataset.ej)]); return; }
   var ek=e.target.closest('[data-ek]'); if(ek&&E){ if($('edloc'))E.loc=$('edloc').value; var k=ek.dataset.ek,v=ek.dataset.v;
     if(k==='who') tog(E.who,v); else if(k==='hours'){E.hours=Number(v); if(E.hours===24)E.time='整天'; else if(E.time==='整天')E.time=null;} else E[k]=v;
@@ -449,4 +453,48 @@ function done(f,r){
   $('again').onclick=function(){S={workers:S.workers,storeIdx:null,caseIdx:null,services:[],dates:[],times:[],hours:1,meds:[]};load();};
 }
 load();
+/* 12/14 購入藥劑：買藥登記批號、效期、數量 → 出單登錄表「購藥紀錄」＝庫存。先用手機上次的資料畫，背景讀最新 */
+var ST=null,BUY={date:'',vendor:'',pay:'',unit:'ml',all:false,ok:''};
+try{ST=JSON.parse(localStorage.getItem('dawnStock')||'null');}catch(e){}
+function shortN(n){return String(n||'').split('（')[0];}
+function pdt(s){var d=new Date(String(s||'').replace(/-/g,'/'));return isNaN(d)?null:d;}
+function expH(s){var d=pdt(s);if(!d)return s?'效期 '+esc(s):'<span class="soon">效期未填</span>';var n=(d-Date.now())/864e5;return n<0?'<span class="warn">⚠ 已過期 '+esc(s)+'</span>':n<90?'<span class="soon">效期 '+esc(s)+'（剩 '+Math.ceil(n)+' 天）</span>':'效期 '+esc(s);}
+function todayTW(){return new Date(Date.now()+8*3600e3).toISOString().slice(0,10);}
+function loadStock(){google.script.run.withSuccessHandler(function(d){ST=d;try{localStorage.setItem('dawnStock',JSON.stringify(d));}catch(e){} if(TAB==='buy')renderBuy(true);}).withFailureHandler(function(e){if(TAB==='buy'&&$('berr')){$('berr').textContent='庫存讀取失敗：'+((e&&e.message)||'');$('berr').hidden=false;}}).getStockData(PIN);}
+function renderBuy(keep){
+  var k={};['bdrug','blot','bexp','bqty','bunit','bdate','bvendor','bamt','bpay','bnote'].forEach(function(id){var el=$(id);if(el)k[id]=el.value;});
+  if(!keep){k={};loadStock();}
+  var drugs=ST?ST.drugs:[],lots=ST?ST.lots.slice():[];
+  var h='<section><h2><i>1</i>買了什麼藥</h2><select class="in" id="bdrug"><option value="">'+(ST?'選藥劑…':'藥劑清單讀取中…')+'</option>'+drugs.map(function(d){return '<option value="'+esc(d.name)+'">'+esc(d.name)+'</option>';}).join('')+'</select>'+
+   '<p class="note" style="margin-top:6px">清單裡沒有的藥，先請以諾加到「藥劑清單」（要有許可證字號）。</p></section>'+
+   '<section><h2><i>2</i>瓶身上的批號、效期</h2><div class="grid g2"><div><label>批號</label><input id="blot" autocapitalize="characters"></div><div><label>有效期限</label><input id="bexp" type="date"></div></div></section>'+
+   '<section><h2><i>3</i>買多少</h2><div class="grid g2"><div><label>數量</label><input id="bqty" type="number" inputmode="decimal" placeholder="例：1000"></div><div><label>單位</label><select class="in" id="bunit">'+['ml','g','瓶','包','盒','罐','支'].map(function(u){return '<option>'+u+'</option>';}).join('')+'</select></div></div>'+
+   '<p class="note" style="margin-top:6px">用施工單「實際用量」的單位填：液劑、乳劑用 ml（1 公升＝1000），餌劑用 g 或 盒。施工單就照這個單位扣庫存。</p></section>'+
+   '<section><h2><i>4</i>哪天、跟誰買、多少錢</h2><div class="grid g2"><div><label>購買日期</label><input id="bdate" type="date"></div><div><label>廠商</label><input id="bvendor" placeholder="例：頂尖環保"></div></div>'+
+   '<div class="grid g2"><div><label>金額（含稅，可不填）</label><input id="bamt" type="number" inputmode="numeric"></div><div><label>誰付的</label><select class="in" id="bpay"><option value="">選擇…</option><option>公司轉帳（高雄銀行）</option><option>公司現金</option><option>竝帆代墊</option><option>律坤代墊</option><option>月結（廠商請款）</option><option>還沒付</option></select></div></div>'+
+   '<label>拍照（瓶身標籤或發票，可不拍）</label><input id="bphoto" type="file" accept="image/*"><label>備註（可不填）</label><input id="bnote" placeholder="例：同一張發票還有斯普尼"></section>'+
+   (BUY.ok?'<div class="card"><b class="ok">✓ '+esc(BUY.ok)+'</b><div class="note">同一張發票還有別的藥：直接改上面再存一筆（廠商、日期、付款會留著）。</div></div>':'')+
+   '<p class="err" id="berr" hidden></p><button class="go" id="bsave">存進庫存</button>';
+  lots.sort(function(a,b){return shortN(a.name).localeCompare(shortN(b.name))||((pdt(a.exp)||9e15)-(pdt(b.exp)||9e15));});
+  var vis=lots.filter(function(l){return BUY.all||l.left>0;});
+  h+='<section><h2>目前庫存</h2>'+(ST?(vis.length?vis.map(function(l){return '<div class="lotl'+(l.left>0?'':' zero')+'"><b>'+esc(shortN(l.name))+'</b>　批號 <b>'+esc(l.lot||'未填')+'</b>　剩 <b>'+l.left+' '+esc(l.unit||'')+'</b><br>入庫 '+esc(l.inDate||'?')+(l.vendor?'（'+esc(l.vendor)+'）':'')+'・'+expH(l.exp)+'<br><span class="note">最近領用：'+esc(l.last||'無')+'</span></div>';}).join(''):'<p class="note">還沒有庫存資料，現有的藥也一批一筆登進來。</p>'):'<p class="loading">讀取中…</p>')+
+   '<label class="check" style="margin-top:8px"><input type="checkbox" id="ball"'+(BUY.all?' checked':'')+'>也顯示用完的批號</label></section>';
+  $('app').innerHTML=h;
+  $('bdate').value=k.bdate||BUY.date||todayTW();$('bvendor').value=k.bvendor!=null?k.bvendor:BUY.vendor;$('bpay').value=k.bpay!=null?k.bpay:BUY.pay;$('bunit').value=k.bunit||BUY.unit;
+  ['bdrug','blot','bexp','bqty','bamt','bnote'].forEach(function(id){if(k[id]!=null)$(id).value=k[id];});
+  $('ball').onchange=function(){BUY.all=this.checked;renderBuy(true);};
+  $('bsave').onclick=buySave;
+}
+function shrinkImg(file,cb){var r=new FileReader();r.onerror=function(){cb('')};r.onload=function(){var im=new Image();im.onerror=function(){cb('')};im.onload=function(){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8).split(',')[1]);};im.src=r.result;};r.readAsDataURL(file);}
+function buySave(){
+  var er=$('berr'),o={pin:PIN,name:$('bdrug').value,lot:$('blot').value.trim(),exp:$('bexp').value,qty:$('bqty').value,unit:$('bunit').value,date:$('bdate').value,vendor:$('bvendor').value.trim(),amount:$('bamt').value,pay:$('bpay').value,note:$('bnote').value.trim()};
+  var miss=!o.name?'請選藥劑':!o.lot?'請填批號（瓶身上）':!(Number(o.qty)>0)?'請填數量':!o.pay?'請選誰付的':'';
+  if(miss){er.textContent=miss;er.hidden=false;return;}
+  var sv=$('bsave');sv.disabled=true;sv.textContent='存檔中…';
+  var go=function(ph){o.photo=ph;google.script.run.withSuccessHandler(function(d){ST=d;try{localStorage.setItem('dawnStock',JSON.stringify(d));}catch(e){}
+      BUY.date=o.date;BUY.vendor=o.vendor;BUY.pay=o.pay;BUY.unit=o.unit;BUY.ok='已存進庫存：'+shortN(o.name)+' 批號 '+o.lot+' '+o.qty+o.unit;renderBuy(true);
+      ['blot','bexp','bqty','bamt','bnote'].forEach(function(id){$(id).value='';});$('bdrug').value='';window.scrollTo(0,0);})
+    .withFailureHandler(function(x){sv.disabled=false;sv.textContent='存進庫存';er.textContent=(x&&x.message)||'沒存成功，再按一次';er.hidden=false;}).staffStockIn(PIN,o);};
+  var f=$('bphoto').files[0];if(f)shrinkImg(f,go);else go('');
+}
 </script></body></html>

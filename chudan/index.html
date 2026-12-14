@@ -28,6 +28,9 @@ canvas{width:100%;height:120px;border:2px dashed var(--n);border-radius:8px;back
 
 .inner{border:2px solid var(--o)}.inner h3 small{font-size:12px;color:#C0392B;font-weight:400}
 [data-m]{display:none}body.plan [data-m~=plan],body.work [data-m~=work]{display:block}
+.lot{margin-top:6px;font-size:13px;color:#333}.lot select{font-size:14px;padding:8px}.lot .u{color:#666;font-size:12px;margin:2px 0 0 4px}
+.warn{color:#C0392B;font-weight:700}.soon{color:#D35400;font-weight:700}
+.sl{border-bottom:1px solid #eee;padding:6px 0;font-size:13px}.sl b{font-size:14px}.sl.zero{opacity:.45}
 </style></head><body class="plan"><script>
 /* google.script.run 改成呼叫 Apps Script API；getBase 的結果存在手機，下次打開先用 */
 var API_URL="https://script.google.com/macros/s/AKfycbwtMkwbefstYHGomPgZr9sIZxf9DbZVKWDk3C69pF2WcnNDMoiMLa7NZcrYKKYYtg24/exec",USE_PIN=false,PK="dawnChudanPin",BK="dawnChudanBase",PINQ=null;
@@ -92,7 +95,7 @@ var google={script:{get run(){var ok=function(){},fail=function(){};var r=new Pr
 </div>
 <div class="card" data-m="plan"><h3>預計使用藥劑</h3>
  <div id="drugs"></div><button class="btn sec" onclick="addDrug('drugs',false)">＋ 再加一種藥劑</button>
- <div class="hint">藥劑在「登錄表 › 藥劑清單」新增，許可證字號會自動帶出。</div>
+ <div class="hint">藥劑在「登錄表 › 藥劑清單」新增，許可證字號會自動帶出。選了藥劑，下面會列出庫存各批號剩多少。</div>
 </div>
 <div class="card" data-m="plan"><h3>注意事項</h3>
  <label>其他注意事項</label><input id="其他注意">
@@ -111,8 +114,10 @@ var google={script:{get run(){var ok=function(){},fail=function(){};var r=new Pr
 </div>
 <div class="card" data-m="work"><h3>實際使用藥劑</h3>
  <div id="wdrugs"></div><button class="btn sec" onclick="addDrug('wdrugs',true)">＋ 再加一種藥劑</button>
- <div class="hint">批號、實際用量要填，每月申報會用到。</div>
+ <div class="hint">選藥劑 → 選批號（自動帶入）→ 填實際用量。送出後自動從那一批扣庫存。每月申報會用到。</div>
 </div>
+<div class="card" data-m="plan work"><details><summary style="font-weight:700;color:var(--n)">看全部藥劑庫存（批號、入庫日、效期、剩多少）</summary><div id="stock"><div class="hint">讀取中…</div></div>
+ <label style="font-size:13px;color:#555;margin-top:6px"><input type="checkbox" id="看用完" onchange="drawStock()" style="width:auto;margin-right:6px">也顯示用完的批號</label></details></div>
 <div class="card" data-m="work"><h3>施作結果與收款</h3>
  <label>施作結果</label><select id="結果"><option>依計畫完成</option><option>部分完成</option></select>
  <label>現場狀況／建議（可空白）</label><input id="狀況">
@@ -196,10 +201,45 @@ function mode(m){M=m;document.body.className=m;$('t-plan').classList.toggle('on'
 function addDrug(box,work){const d=document.createElement('div');d.className='blk';
  const f=work?[['品名','品名'],['許可證','許可證字號'],['批號','批號'],['用量','實際用量']]:[['品名','品名'],['許可證','許可證字號'],['劑型','劑型'],['稀釋','稀釋倍數'],['用量','預計用量']];
  d.innerHTML=`<select onchange="fill(this)">${drugOpts()}</select>
- <div class=row style="flex-wrap:wrap">${f.map(([k,l])=>`<div style="flex:1 1 45%"><label>${l}</label><input class=${k}></div>`).join('')}</div>`;
- $(box).appendChild(d);return d}
+ <div class=row style="flex-wrap:wrap">${f.map(([k,l])=>`<div style="flex:1 1 45%"><label>${l}</label><input class=${k}${k==='品名'?' onchange="lotUI(this.closest(\'.blk\'))"':k==='用量'&&work?' oninput="lotUI(this.closest(\'.blk\'),1)"':''}></div>`).join('')}</div><input type=hidden class=單位><div class=lot></div><button class="btn sec" style="padding:6px;font-size:13px;margin-top:6px" onclick="this.closest('.blk').remove()">✕ 刪掉這一種（沒用到）</button>`;
+ d.dataset.w=work?1:'';if(work){const l=d.querySelector('.批號');l.readOnly=true;l.placeholder='從下面庫存選'}$(box).appendChild(d);return d}
 function fill(s){const x=DRUGS[s.value],b=s.parentNode;if(!x)return;const set=(c,v)=>{const e=b.querySelector('.'+c);if(e)e.value=v||''};
- set('品名',x['藥劑品名']);set('許可證',x['環境用藥許可證字號']);set('劑型',x['劑型']);set('稀釋',x['常用稀釋倍數'])}
+ set('品名',x['藥劑品名']);set('許可證',x['環境用藥許可證字號']);set('劑型',x['劑型']);set('稀釋',x['常用稀釋倍數']);set('批號','');lotUI(b)}
+/* v2.9 藥劑庫存：批號清單（效期先到的排前面）、選了帶入批號；顯示入庫日、效期、剩多少、最近領用時間 */
+let LOTS=[];
+const short=n=>String(n||'').split('（')[0].trim();
+const sameDrug=(a,b)=>a&&b&&(a===b||short(a)===short(b));
+const dt=s=>{const d=new Date(String(s||'').replace(/-/g,'/'));return isNaN(d)?null:d};
+const md=s=>{const d=dt(s);return d?(d.getMonth()+1)+'/'+d.getDate():String(s||'')};
+function expTag(s){const d=dt(s);if(!d)return s?'效期 '+s:'<span class=soon>效期未填</span>';const days=(d-Date.now())/864e5;
+ return days<0?`<span class=warn>⚠ 已過期 ${s}</span>`:days<90?`<span class=soon>效期 ${s}（剩 ${Math.ceil(days)} 天）</span>`:'效期 '+s}
+const lotKey=l=>l.品名+'|'+l.批號;
+const lotsOf=name=>LOTS.filter(l=>sameDrug(l.品名,name)).sort((a,b)=>((dt(a.效期)||9e15)-(dt(b.效期)||9e15)));
+function useLines(l){return l.領用.length?l.領用.map(u=>`<div class=u>${u.時間} ${u.客戶||''} −${u.量}${l.單位||''}${u.人?'（'+u.人+'）':''}</div>`).join(''):'<div class=u>還沒有領用紀錄</div>'}
+function lotUI(b,typing){if(!b)return;const box=b.querySelector('.lot'),work=!!b.dataset.w,name=b.querySelector('.品名').value.trim();
+ if(!name){box.innerHTML='';return}
+ const all=lotsOf(name),cur=(b.querySelector('.批號')||{}).value||'';
+ if(!all.length){box.innerHTML='<div class=hint>庫存沒有這個藥的入庫紀錄（買藥請在排班表「購入藥劑」登記）</div>';return}
+ if(!work){box.innerHTML=all.filter(l=>l.剩餘>0).map(l=>`<div>庫存：批號 <b>${l.批號||'未填'}</b>｜剩 <b>${l.剩餘} ${l.單位||''}</b>｜${expTag(l.效期)}</div>`).join('')||'<div class=warn>這個藥庫存用完了</div>';return}
+ const sel=b.querySelector('.lotSel');let pick=sel?sel.value:'';
+ if(!typing||!sel){const live=all.filter(l=>l.剩餘>0||l.批號===cur);
+  if(cur&&all.some(l=>l.批號===cur))pick=lotKey(all.find(l=>l.批號===cur));else if(!cur&&live.length===1)pick=lotKey(live[0]);
+  box.innerHTML=`<label>選批號（庫存）</label><select class=lotSel onchange="lotPick(this)"><option value="">選批號…</option>${live.map(l=>`<option value="${lotKey(l)}">${l.批號||'(批號未填)'}｜入庫 ${md(l.入庫日)}｜剩 ${l.剩餘}${l.單位||''}${dt(l.效期)&&dt(l.效期)<Date.now()?'｜過期':''}</option>`).join('')}</select><div class=ld></div>`;
+  const s2=box.querySelector('.lotSel');s2.value=pick;if(pick&&!cur)return lotPick(s2)}
+ lotInfo(b)}
+function lotPick(s){const b=s.closest('.blk'),l=LOTS.find(x=>lotKey(x)===s.value);
+ b.querySelector('.批號').value=l?l.批號:'';b.querySelector('.單位').value=l?(l.單位||''):'';
+ if(l&&!b.querySelector('.許可證').value)b.querySelector('.許可證').value=l.許可證||'';lotInfo(b)}
+function lotInfo(b){const s=b.querySelector('.lotSel'),ld=b.querySelector('.ld');if(!s||!ld)return;const l=LOTS.find(x=>lotKey(x)===s.value);
+ const u=b.querySelector('.用量');if(u)u.placeholder=l&&l.單位?'用了多少（'+l.單位+'）':'';
+ if(!l){ld.innerHTML='';return}b.querySelector('.單位').value=l.單位||'';
+ const q=parseFloat((u&&u.value)||''),over=q>0&&q>l.剩餘;
+ ld.innerHTML=`<div>入庫 ${l.入庫日||'?'}${l.廠商?'（'+l.廠商+'）':''}・${expTag(l.效期)}</div><div>目前庫存 <b>${l.剩餘} ${l.單位||''}</b>（入庫 ${l.數量}、已用 ${l.已領用}）${q>0&&!over?`→ 用完剩 <b>${Math.round((l.剩餘-q)*100)/100}</b>`:''}</div>${over?'<div class=warn>用量比這批庫存多，送不出去：請先到排班表「購入藥劑」登記進貨，或換一批</div>':''}${dt(l.效期)&&dt(l.效期)<Date.now()?'<div class=warn>這批已過期，法規不能再用</div>':''}<div style="margin-top:3px;color:#666">最近領用：</div>${useLines(l)}`}
+function lotAll(){document.querySelectorAll('#drugs .blk,#wdrugs .blk').forEach(b=>lotUI(b))}
+function drawStock(){const all=$('看用完').checked,ls=LOTS.filter(l=>all||l.剩餘>0).sort((a,b)=>short(a.品名).localeCompare(short(b.品名))||((dt(a.效期)||9e15)-(dt(b.效期)||9e15)));
+ $('stock').innerHTML=ls.length?ls.map(l=>`<div class="sl${l.剩餘>0?'':' zero'}"><b>${short(l.品名)}</b>　批號 <b>${l.批號||'未填'}</b>　剩 <b>${l.剩餘} ${l.單位||''}</b><br>入庫 ${l.入庫日||'?'}${l.廠商?'（'+l.廠商+'）':''}・${expTag(l.效期)}・最近領用 ${l.領用[0]?l.領用[0].時間+' '+(l.領用[0].客戶||''):'無'}</div>`).join(''):'<div class=hint>還沒有入庫資料。買藥請在排班表「購入藥劑」登記，現有的藥也一批一筆登進去。</div>'}
+function gotStock(s){LOTS=s||[];drawStock();lotAll()}
+
 const grab=(box,keys)=>[...$(box).querySelectorAll('.blk')].map(b=>Object.fromEntries(keys.map(k=>[k,(b.querySelector('.'+k)||{value:''}).value.trim()]))).filter(x=>x.品名||x.名稱);
 
 function addItem(){const d=document.createElement('div');d.className='blk';
@@ -224,7 +264,7 @@ let READY=false,CASE=null;
 const drugOpts=()=>'<option value="">選藥劑…</option>'+DRUGS.map((x,i)=>`<option value=${i}>${x['藥劑品名']}</option>`).join('')+'<option value="">其他（手打）</option>';
 function keepSel(sel,html){const o=sel.value?sel.options[sel.selectedIndex].text:'';sel.innerHTML=html;if(o)[...sel.options].forEach(x=>{if(x.text===o)x.selected=true})}
 function ui(){addDrug('drugs',false);addDrug('wdrugs',true);addItem();calc();addAdv();mode(M);READY=true}
-function fillData(r){if(!r)return;DRUGS=r.drugs||[];
+function fillData(r){if(!r)return;DRUGS=r.drugs||[];if(r.stock)gotStock(r.stock);
  const oc=CUST[$('舊客戶').value];CUST=(r.customers||[]).sort((a,b)=>String(b['最後施作日']).localeCompare(String(a['最後施作日'])));
  $('舊客戶').innerHTML='<option value="">選舊客戶，資料自動帶入…</option>'+CUST.map((c,i)=>`<option value=${i}>${c['客戶名稱']}</option>`).join('');
  if(oc){const i=CUST.findIndex(c=>c['客戶名稱']===oc['客戶名稱']);if(i>=0)$('舊客戶').value=i}
@@ -293,7 +333,7 @@ function pickQ(i){const q=QUOTES[i];QSEL=q?String(i):'';$('報價帶入').value=
 function apply(r){const b=Object.assign({},r.booking||{},r.plan||{});let n=0;if(b.報價單號&&QUOTES.length)markQ(b.報價單號);
  for(const k in b){if($(k)&&b[k]&&k!=='預計藥劑'){$(k).value=k==='施作日期'?b[k].replace(/\//g,'-'):b[k];n++}}
  if(r.booking&&r.booking.服務項目){const f=$('items').querySelector('.名稱');if(f&&!f.value)f.value=r.booking.服務項目}
- if(r.plan&&r.plan.預計藥劑){$('wdrugs').innerHTML='';r.plan.預計藥劑.split('\n').forEach(l=>{const[a,b2]=l.split('／');const d=addDrug('wdrugs',true);d.querySelector('.品名').value=a||'';d.querySelector('.許可證').value=b2||''})}
+ if(r.plan&&r.plan.預計藥劑){$('wdrugs').innerHTML='';r.plan.預計藥劑.split('\n').forEach(l=>{const[a,b2]=l.split('／');const d=addDrug('wdrugs',true);d.querySelector('.品名').value=a||'';d.querySelector('.許可證').value=b2||''});lotAll()}
  if(M==='work')crew();
  if(r.plan&&r.plan.已有施工單)say('⚠ 這案已經送過施工單，再送出會「更正」原本那筆（不會重複記帳）');
  else if(n)say(r.plan?'已帶入預約與計畫書資料 ✓':'已帶入預約資料 ✓')}
@@ -322,7 +362,8 @@ function send(){const d={};
   if(!d.藥劑.length)miss.push('藥劑');if(!d.專業技術人員)miss.push('專業技術人員');if(!d.專技簽名)miss.push('專技人員簽名');fn='submitPlan';
  }else{['統編','抬頭','實際時間','發票','載具','付款方式','實收'].forEach(k=>d[k]=v(k));if(d.發票.indexOf('手機條碼')<0)d.載具='';if(d.發票.indexOf('不用載具')>=0&&v('發票寄送'))d.載具='寄：'+v('發票寄送');
   const c=calc();d.項目=c.it;d.未稅=c.未稅;d.稅額=c.稅額;d.合計=c.合計;if($('稅別').value==='免開')d.發票='不開發票';
-  d.自動開票=$('自動開票').checked&&v('發票')!=='不開發票';d.稅別=$('稅別').value;d.實際藥劑=grab('wdrugs',['品名','許可證','批號','用量']);d.結果=v('結果')+(v('狀況')?'：'+v('狀況'):'');d.下次=v('下次');d.師傅簽名=sig('c2');
+  d.自動開票=$('自動開票').checked&&v('發票')!=='不開發票';d.稅別=$('稅別').value;d.實際藥劑=grab('wdrugs',['品名','許可證','批號','用量','單位']);{const need={};d.實際藥劑.forEach(x=>{const nm=short(x.品名);if(!x.批號){miss.push(nm+'批號（從庫存選）');return}if(!(parseFloat(x.用量)>0)){miss.push(nm+'用量');return}const k=x.品名+'|'+x.批號;need[k]=(need[k]||0)+parseFloat(x.用量)});
+ Object.keys(need).forEach(k=>{const l=LOTS.find(z=>lotKey(z)===k);if(l&&need[k]>l.剩餘&&!PDF)miss.push(short(l.品名)+' 庫存只剩 '+l.剩餘+(l.單位||'')+'（先到排班表登記進貨）')})}d.結果=v('結果')+(v('狀況')?'：'+v('狀況'):'');d.下次=v('下次');d.師傅簽名=sig('c2');
   ['案源','業務','材料費','備註'].forEach(k=>d[k]=v(k));d.施作人員=picked('施作人員');
   d.代墊=[...$('advs').querySelectorAll('.blk')].map(b=>({誰付:b.querySelector('.誰付').value,金額:b.querySelector('.金額').value.trim(),買什麼:b.querySelector('.買什麼').value.trim()}));
   if(d.發票.indexOf('統編')>=0){if(!/^\d{8}$/.test(d.統編))miss.push('統一編號（8碼）');if(!d.抬頭)miss.push('發票抬頭')}
@@ -336,7 +377,9 @@ function send(){const d={};
  google.script.run.withSuccessHandler(r=>{PDF=r;if(r.預約編號)$('預約編號').value=r.預約編號;if(r.客戶名稱)$('客戶名稱').value=r.客戶名稱;say('完成 ✓ 公司雲端已留底：'+r.name+(r.登錄?'｜登錄表'+r.登錄:''));
    $('go').textContent='已送出';$('share').style.display='block';if(M==='plan')$('next').style.display='block';
    if(r.保固){WPDF=r.保固;$('share2').style.display='block';$('wRedo').style.display='block';$('msg').textContent+='｜白蟻保固書 ✓ '+r.保固.編號+'，保固到 '+r.保固.迄}
-   if(r.發票)$('msg').textContent+='｜'+r.發票;showBank(r.匯款);showInv(r.開票);if(r.保固錯誤)$('msg').textContent+='｜⚠ 保固書沒產生：'+r.保固錯誤+'（施工單已存好，請通知以諾）'})
+   if(r.發票)$('msg').textContent+='｜'+r.發票;showBank(r.匯款);showInv(r.開票);if(r.保固錯誤)$('msg').textContent+='｜⚠ 保固書沒產生：'+r.保固錯誤+'（施工單已存好，請通知以諾）';
+   if(r.領用)$('msg').textContent+='｜已扣庫存 '+r.領用+' 筆';if(r.領用錯誤)$('msg').textContent+='｜⚠ 庫存沒扣到：'+r.領用錯誤;
+   if(M==='work')google.script.run.withSuccessHandler(gotStock).getStock()})
   .withFailureHandler(e=>{$('go').disabled=false;say('失敗：'+e.message)})[fn](d)}
 function pickCust(){const c=CUST[$('舊客戶').value];if(!c)return;
  if(!PDF)$('預約編號').value='';
@@ -349,7 +392,7 @@ function pickCust(){const c=CUST[$('舊客戶').value];if(!c)return;
  const lines=v=>String(v||'').split('\n').filter(x=>x.trim()).map(l=>l.split('／'));
  if(c['預計藥劑']){$('drugs').innerHTML='';$('wdrugs').innerHTML='';lines(c['預計藥劑']).forEach(p=>{
    const d=addDrug('drugs',false);['品名','許可證','劑型','稀釋','用量'].forEach((k,i)=>d.querySelector('.'+k).value=p[i]||'');
-   const w=addDrug('wdrugs',true);w.querySelector('.品名').value=p[0]||'';w.querySelector('.許可證').value=p[1]||''})}
+   const w=addDrug('wdrugs',true);w.querySelector('.品名').value=p[0]||'';w.querySelector('.許可證').value=p[1]||''});lotAll()}
  if(c['施作項目']){$('items').innerHTML='';lines(c['施作項目']).forEach(p=>{addItem();const b=$('items').lastChild;
    b.querySelector('.名稱').value=p[0]||'';b.querySelector('.單位').value=p[1]||'式';b.querySelector('.單價').value=p[2]||''});
    $('稅別').value=v('發票')==='不開發票'?'免開':'含稅';calc()}
