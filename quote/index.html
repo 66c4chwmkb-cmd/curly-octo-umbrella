@@ -490,10 +490,18 @@ async function drawQuote(sc){
 }
 function pdfFrom(cv){
  var J=window.jspdf&&window.jspdf.jsPDF;if(!J)return null;var pdf=new J({unit:"mm",format:"a4",orientation:"portrait"});
- var M=10,PW=190,PH=277,ppm=cv.width/PW,sh=Math.floor(PH*ppm);
- for(var y=0,i=0;y<cv.height;y+=sh,i++){var h=Math.min(sh,cv.height-y),part=document.createElement("canvas");part.width=cv.width;part.height=h;
+ var M=10,PW=190,PH=277;
+ /* 一般長度：整張縮成一頁（簽名、頁尾不會被擠到第二頁） */
+ if(cv.height/cv.width<=PH*1.45/PW){var w=PW,h=PW*cv.height/cv.width;if(h>PH){h=PH;w=PH*cv.width/cv.height}
+  pdf.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",M+(PW-w)/2,M,w,h);return pdf.output("datauristring").split(",")[1]}
+ /* 特別長：分頁，切在空白列，不切到字 */
+ var ppm=cv.width/PW,sh=Math.floor(PH*ppm),cg=cv.getContext("2d");
+ function blank(y){var d=cg.getImageData(0,y,cv.width,1).data,r=d[0],g=d[1],b=d[2];for(var k=4;k<d.length;k+=16){if(Math.abs(d[k]-r)>6||Math.abs(d[k+1]-g)>6||Math.abs(d[k+2]-b)>6)return false}return true}
+ for(var y=0,i=0;y<cv.height;i++){var h=Math.min(sh,cv.height-y);
+  if(y+h<cv.height){for(var t=h,lim=Math.floor(h*0.6);t>lim;t--){if(blank(y+t)){h=t;break}}}
+  var part=document.createElement("canvas");part.width=cv.width;part.height=h;
   var pg=part.getContext("2d");pg.fillStyle="#fff";pg.fillRect(0,0,part.width,h);pg.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
-  if(i>0)pdf.addPage();pdf.addImage(part.toDataURL("image/jpeg",0.9),"JPEG",M,M,PW,h/ppm)}
+  if(i>0)pdf.addPage();pdf.addImage(part.toDataURL("image/jpeg",0.9),"JPEG",M,M,PW,h/ppm);y+=h}
  return pdf.output("datauristring").split(",")[1];
 }
 function b64ToBlob(b64,type){var b=atob(b64),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:type})}
@@ -512,7 +520,7 @@ $("btnGo").onclick=async function(){
   $("saving").hidden=false;$("saving").textContent="正在存到雲端，PDF 連結準備中…";$("outSheet").hidden=false;
   var pdf=pdfFrom(await drawQuote(2));
   var r=await run("saveQuote",recOf(),png.split(",")[1],pdf||"");
-  LAST=r;CFG.nextNo=r.nextNo;
+  LAST=r;CFG.nextNo=r.nextNo;S.sentNo=r.no;saveDraft();
   setLink("pdfLine",lineShare("您好，這是"+co().name+"的報價單（"+r.no+"），點開就能看、也可以列印：\n"+r.pdfUrl));
   LASTPDF=pdf||"";setLink("pdfDl",r.pdfUrl);$("btnCopyOA").disabled=false;$("saving").textContent="✓ 已存進報價紀錄和試算表";
  }catch(e){$("saving").textContent="存到雲端失敗："+((e&&e.message)||"請再按一次「產生報價單」")}
@@ -528,7 +536,8 @@ async function sharePdf(ev){
  try{await navigator.share({files:[f]})}catch(e){if(e&&e.name==="AbortError")return;
   showHint('這支手機不能直接分享檔案。請改按「複製報價連結」，或<a href="'+LAST.pdfUrl+'" target="_blank" rel="noopener" style="color:var(--orange);font-weight:700">開啟 PDF</a>。')}
 }
-$("pdfDl").onclick=sharePdf;$("pdfLine").onclick=sharePdf;
+/* 「PDF 傳 LINE」直接開 LINE 選聊天室（傳 PDF 連結），不走手機分享選單（iPhone 選單常常沒有 LINE） */
+$("pdfDl").onclick=sharePdf;
 /* 官方 LINE 帳號不能用 line.me 分享，改成複製「說明＋PDF 連結」，到官方帳號聊天室貼上 */
 function copyText(t){var ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(ta);
  ta.focus();ta.setSelectionRange(0,t.length);var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(ta);return ok}
@@ -572,7 +581,7 @@ $("histSheet").addEventListener("click",async function(e){
   catch(err){b.disabled=false;b.textContent="確定刪除";toast("刪除失敗，請再試一次")}return}
  if(b.dataset.st){var p=b.dataset.st.split("|"),r=RECS[+p[0]],prev=r.status;r.status=p[1];renderRecs();
   try{await run("setStatus",r.no,p[1]);toast(r.no+" 改成「"+p[1]+"」")}catch(err){r.status=prev;renderRecs();toast("沒有改成功，請再按一次")}return}
- if(b.dataset.open){var r2=RECS[+b.dataset.open];S=JSON.parse(JSON.stringify(r2.q));saveDraft();renderMain();$("histSheet").hidden=true;toast("已叫出 "+r2.no+"，改完重新產生會覆蓋同一張")}
+ if(b.dataset.open){var r2=RECS[+b.dataset.open];S=JSON.parse(JSON.stringify(r2.q));delete S.sentNo;saveDraft();renderMain();$("histSheet").hidden=true;toast("已叫出 "+r2.no+"，改完重新產生會覆蓋同一張")}
 });
 
 /* ---------- item editor / edit mode / notes editor ---------- */
@@ -648,7 +657,7 @@ document.querySelectorAll(".sheet").forEach(function(s){s.addEventListener("clic
 var FRESH=false,TOUCHED=false,WAITGO=null;
 document.addEventListener("click",function(){TOUCHED=true},true);document.addEventListener("input",function(){TOUCHED=true},true);
 function syncNote(t){var n=$("syncNote");if(!n){n=document.createElement("div");n.id="syncNote";n.style.cssText="position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:99;background:var(--teal);color:#fff;font-size:13px;padding:4px 12px;border-radius:99px;opacity:.9;pointer-events:none";document.body.appendChild(n)}n.textContent=t||"";n.hidden=!t}
-function startQ(){var d=store.get("qt.draft",null);S=d&&d.items?d:newQuote();if(!S.no)S.no=CFG.nextNo}
+function startQ(){var d=store.get("qt.draft",null);S=d&&d.items&&!d.sentNo?d:newQuote();if(!S.no)S.no=CFG.nextNo}
 (function(){
  var c=store.get("qt.cfg",null),cached=!!(c&&c.catalog);
  if(cached){CFG=c;startQ();renderHead();renderMain();syncNote("更新最新價目表中…（可以先填）")}
