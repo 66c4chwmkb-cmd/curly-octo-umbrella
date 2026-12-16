@@ -226,7 +226,7 @@ function renderMedLog(j){
     '<p class="err" id="err" hidden></p><button class="go" id="medSave">儲存紀錄</button>';
   $('app').innerHTML=h; renderMedLog.j=j;
 }
-function keepFields(){var k={};['store','address','phone','note','cname','cmail','newsvc','scat'].forEach(function(id){var el=$(id);if(el)k[id]=el.value;});return k;}
+function keepFields(){var k={};['store','contact','address','phone','note','cname','cmail','newsvc','scat'].forEach(function(id){var el=$(id);if(el)k[id]=el.value;});return k;}
 function render(){
   var keep=keepFields(), h='';
   h+='<section><h2><i>1</i>誰去<small style="font-weight:500;color:var(--muted)">（可複選）</small></h2><div class="grid g3">';
@@ -271,7 +271,7 @@ function render(){
   order.forEach(function(i){var s=D.stores[i];h+='<button class="opt store'+(S.storeIdx===String(i)?' sel':'')+'" data-k="storeIdx" data-v="'+i+'">'+esc(s.name)+'<small>'+(s.cat?esc(s.cat)+'｜':'')+(s.doneThisMonth?'✓ 本月已排':(monthly(s)?'<span class="todo">● 本月還沒排</span>':'本月還沒排'))+'</small></button>';});
   h+='<button class="opt'+(S.storeIdx==='new'?' sel':'')+'" data-k="storeIdx" data-v="new">＋ 其他店家</button></div>';
   if(S.storeIdx!==null){
-    h+='<label for="store">店名（可以改）</label><input id="store"><label for="address">地址</label><input id="address"><label for="phone">電話</label><input id="phone" type="tel"><label for="scat">分類</label><select id="scat" style="width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)"><option value="">（未分類）</option>'+cats.map(function(c){return '<option>'+esc(c)+'</option>';}).join('')+'</select>'+
+    h+='<label for="store">店名（可以改）</label><input id="store"><label for="contact">客人稱呼（例：魏小姐，通知會寫）</label><input id="contact" placeholder="姓＋先生／小姐"><label for="address">地址（通知會寫完整地址）</label><input id="address"><label for="phone">電話</label><input id="phone" type="tel"><label for="scat">分類</label><select id="scat" style="width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)"><option value="">（未分類）</option>'+cats.map(function(c){return '<option>'+esc(c)+'</option>';}).join('')+'</select>'+
        (S.storeIdx!=='new'&&!isQ()?'<button class="rm" id="rmStore" type="button">這家不做了，從清單移除</button>':'')+'<label class="check" style="margin-top:8px"><input type="checkbox" id="saveStore"'+(S.storeIdx==='new'||(isQ()&&D.quotes[Number(S.storeIdx.slice(1))].monthly>0)?' checked':'')+'>'+(S.storeIdx==='new'||isQ()?'加入固定店家清單'+(isQ()?'（每月都要做的才勾）':''):'把修改存回固定店家清單')+'</label>';
   }
   h+='</section>';
@@ -313,6 +313,7 @@ function render(){
   $('app').innerHTML=h;
   var st=isQ()?D.quotes[Number(S.storeIdx.slice(1))]:S.storeIdx!==null&&S.storeIdx!=='new'?D.stores[Number(S.storeIdx)]:null;
   if($('store')){ $('store').value=keep.store!=null&&S._sameStore?keep.store:(st?st.name:(S._caseName||'')); $('address').value=keep.address!=null&&S._sameStore?keep.address:(st?st.address:''); $('phone').value=keep.phone!=null&&S._sameStore?keep.phone:(st?st.phone:''); if($('scat'))$('scat').value=keep.scat!=null&&S._sameStore?keep.scat:(st&&st.cat?st.cat:''); }
+  if($('contact')){ $('contact').value=keep.contact!=null&&S._sameStore?keep.contact:guessContact($('store').value); }
   if(keep.note) $('note').value=keep.note;
   else if(isQ()&&st&&!S._sameStore) $('note').value=('報價 '+st.no+'：'+st.summary).slice(0,190);
   if(keep.newsvc&&$('newsvc')) $('newsvc').value=keep.newsvc;
@@ -425,22 +426,29 @@ document.addEventListener('click',function(e){
     S[k]=v; render(); return;}
   if(e.target.id==='go')submit();
 });
+/* 12/16 通知客人加稱呼、地址、電話：稱呼記在這支手機，下次同店家自動帶 */
+function contactMap(){try{return JSON.parse(localStorage.getItem('dawnContact')||'{}')||{};}catch(e){return {};}}
+function guessContact(name){name=String(name||'').trim();if(!name)return '';if(/(先生|小姐|太太|女士|老闆|老闆娘)$/.test(name)&&name.length<=6)return name;return contactMap()[name]||'';}
+function saveContact(name,c){name=String(name||'').trim();c=String(c||'').trim();if(!name||!c||c===name)return;var m=contactMap();m[name]=c;try{localStorage.setItem('dawnContact',JSON.stringify(m));}catch(e){}}
 function submit(){
   if(!FRESH){var g0=$('go');g0.disabled=true;g0.textContent='最新行程讀取中，讀到就排…';WAIT=submit;return;}
   var err=$('err'), f={pin:PIN,workers:S.workers.slice(),services:S.services.slice(),dates:S.dates.slice(),times:S.hours===24?['整天']:S.times.slice(),hours:S.hours,
-    store:$('store')?$('store').value:'',address:$('address')?$('address').value:'',phone:$('phone')?$('phone').value:'',note:$('note').value,
+    store:$('store')?$('store').value:'',contact:$('contact')?$('contact').value:'',address:$('address')?$('address').value:'',phone:$('phone')?$('phone').value:'',note:$('note').value,
     saveStore:$('saveStore')?$('saveStore').checked:false,cat:$('scat')?$('scat').value:'',customName:$('cname')?$('cname').value:'',customEmail:$('cmail')?$('cmail').value:'',
     caseNo:S.caseIdx!==null&&D.cases&&D.cases[Number(S.caseIdx)]?D.cases[Number(S.caseIdx)].no:'',meds:S.meds,saveMeds:$('saveMeds')?$('saveMeds').checked:false,storeRow:S.storeIdx!=='new'&&S.storeIdx!==null&&!isQ()?D.stores[Number(S.storeIdx)].row:0};
   var onlySales=f.services.indexOf('跑業務')>=0||(f.services.length===1&&f.services[0]==='採購材料');
   var miss=!f.workers.length?'請選誰去':(f.workers.indexOf('外派')>=0&&!f.customName.trim())?'請填外派人員名字':(!f.store.trim()&&!onlySales)?'請選店家（跑業務、採購可不選）':!f.services.length?'請選要做什麼':!f.dates.length?'請選日期':!f.times.length?'請選幾點開始':f.dates.length*f.times.length>20?'一次最多排 20 筆':medsMissing();
   if(miss){err.textContent=miss;err.hidden=false;return;}
-  var go=$('go');go.disabled=true;go.textContent='排程中…';
+  var go=$('go');
+  if(!onlySales&&!f.address.trim()&&!go.dataset.noaddr){go.dataset.noaddr='1';err.textContent='地址還沒填，通知客人會沒有地址。要補就填上面「地址」；不補再按一次就照樣排。';err.hidden=false;return;}
+  saveContact(f.store,f.contact);go.disabled=true;go.textContent='排程中…';
   google.script.run.withSuccessHandler(function(r){done(f,r);}).withFailureHandler(function(e){go.disabled=false;go.textContent='排進日曆';err.textContent=(e&&e.message)||'沒排成功，再按一次';err.hidden=false;}).staffBook(f);
 }
 function done(f,r){
   var lines=r.slots.map(function(x){var p=x.split(' '),dd=p[0].split('-'),wd=wkOf(p[0]);return (dd[0]!==today().slice(0,4)?dd[0]+'/':'')+Number(dd[1])+'/'+Number(dd[2])+'（'+WK[wd]+'）'+p[1];});
   var day=lines.join('\n📅 ');
-  var msg='您好，這裡是曙光除蟲 🌅\n已幫您安排服務：\n📅 '+day+'\n🏠 '+(f.store.trim()||'')+'\n🧰 '+f.services.join('、')+'\n👷 負責師傅：'+r.worker+'\n\n師傅出發前會再聯絡您。需要改時間，直接回覆這則訊息就可以，謝謝！';
+  var nm=f.store.trim(),ct=(f.contact||'').trim(),who=!ct||ct===nm?nm:!nm?ct:nm.indexOf(ct)>=0?nm:nm+'｜'+ct;
+  var msg='您好，這裡是曙光除蟲 🌅\n已幫您安排服務：\n📅 '+day+'\n👤 '+who+(f.address.trim()?'\n🏠 '+f.address.trim():'')+(f.phone.trim()?'\n📞 '+f.phone.trim():'')+'\n🧰 '+f.services.join('、')+'\n👷 負責師傅：'+r.worker+'\n\n師傅出發前會再聯絡您。需要改時間，直接回覆這則訊息就可以，謝謝！';
   var tel=(f.phone||'').replace(/[^\d+]/g,'');
   window.scrollTo(0,0);
   $('app').innerHTML='<div class="card"><b style="font-size:1.2rem">✓ 已排進日曆</b><div>共 '+r.count+' 筆｜'+esc(r.worker+'｜'+f.store+(f.caseNo?'｜'+f.caseNo:''))+'</div></div>'+
