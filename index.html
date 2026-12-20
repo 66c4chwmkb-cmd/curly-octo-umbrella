@@ -75,7 +75,7 @@ var FIELDS = ['name','phone','cityc','district','street','problem','referrer'];
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var EMB={"services": ["白蟻防治", "除蟑螂", "除螞蟻", "除老鼠", "餐飲定期消毒", "老鼠餌站月租", "除甲醛與異味", "其他／不確定"], "placeTypes": ["住家", "透天", "公寓", "餐飲店", "辦公室", "倉庫", "其他"], "cities": ["屏東縣", "高雄市", "台南市"], "sources": ["FB", "IG", "Threads", "Google搜尋", "Google地圖", "LINE官方帳號", "BNI", "設計師", "清潔公司", "舊客介紹", "其他"], "contactTimes": ["上午 9–12 點", "下午 12–6 點", "晚上 6–9 點", "隨時都可以"]};
-var BOOT=(function(){var c=null;try{c=JSON.parse(localStorage.getItem("dawnBookCfg")||"null")}catch(e){}c=c&&c.services?c:EMB;var d=[],t=Date.now()+8*3600e3;for(var i=1;i<=14;i++){var x=new Date(t+i*864e5);d.push({date:x.toISOString().slice(0,10),weekday:x.getUTCDay()})}c.days=d;return c})();
+var BOOT=(function(){var c=null;try{c=JSON.parse(localStorage.getItem("dawnBookCfg")||"null")}catch(e){}c=c&&c.services?c:EMB;var d=[],t=Date.now()+8*3600e3;for(var i=1;i<=92;i++){var x=new Date(t+i*864e5);d.push({date:x.toISOString().slice(0,10),weekday:x.getUTCDay()})}c.days=d;return c})();
 google.script.run.withSuccessHandler(function(c){try{localStorage.setItem("dawnBookCfg",JSON.stringify(c))}catch(e){}}).getConfig();
 function load(){ if(BOOT){DATA=BOOT;render();return;} google.script.run.withSuccessHandler(function(d){DATA=d;render();}).withFailureHandler(function(){ $('app').innerHTML='<p class="err">暫時讀不到時段，請稍後再試，或用 LINE 預約。</p>'; }).getConfig(); }
 function dayObj(){ for(var i=0;i<DATA.days.length;i++) if(DATA.days[i].date===S.date) return DATA.days[i]; return null; }
