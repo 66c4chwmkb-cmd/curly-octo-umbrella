@@ -225,6 +225,8 @@ h2::before,h2::after{content:"";width:12px;height:12px;background:var(--gold);tr
     <label for="off">店休日或其他想說的（選填）</label><input id="off" placeholder="例如：每週一公休"></div>
   <div class="q"><h3>你的電話（必填）</h3><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="例如：0912-345-678">
     <label for="name">怎麼稱呼你？（選填）</label><input id="name" placeholder="例如：王小姐"></div>
+  <div class="q"><h3>從哪裡知道曙光？（必填）</h3><div class="opts" data-k="how" data-o="FB粉專|FB地方社團|IG|Threads|Threads 海巡|YouTube|朋友介紹|設計師|舊客|其他"></div>
+    <div id="howOtherWrap" hidden><label for="howOther">從哪裡知道的？（選填，補一句）</label><input id="howOther" maxlength="40" placeholder="例如：路邊看到招牌"></div></div>
 
   <div class="est" id="est" hidden></div>
 
@@ -237,7 +239,7 @@ h2::before,h2::after{content:"";width:12px;height:12px;background:var(--gold);tr
 <div class="bar"><a class="go" id="go" aria-disabled="true" href="#">用 LINE 傳給師傅</a><div class="hint" id="hint">先選要處理的類型和蟲就能送出</div></div>
 <script>
 {
-const S={type:'',bug:[],apt:'',floors:'',fsize:'',shop:'',size:'',area:'',time:[]};
+const S={type:'',bug:[],apt:'',floors:'',fsize:'',shop:'',size:'',area:'',time:[],how:''};
 document.querySelectorAll('.opts').forEach(box=>{
   const k=box.dataset.k,multi=!!box.dataset.multi;
   box.dataset.o.split('|').forEach(o=>{
@@ -247,7 +249,7 @@ document.querySelectorAll('.opts').forEach(box=>{
       if(k==='type'){S.apt='';S.floors='';S.fsize='';S.shop='';S.size=''}
       paint()});
     box.appendChild(b)})});
-['town','off','name','phone'].forEach(id=>document.getElementById(id).addEventListener('input',paint));
+['town','off','name','phone','howOther'].forEach(id=>document.getElementById(id).addEventListener('input',paint));
 const today=new Date();const ymd=today.getFullYear()*10000+(today.getMonth()+1)*100+today.getDate();
 function early(){if(ymd<=20261231)return 300;if(ymd<=20270115)return 200;if(ymd<=20270131)return 100;return 0}
 function shopPeak(){return ymd>=20270101?500:0}
@@ -285,6 +287,7 @@ function msg(p){
   if(p&&p.big)L.push('預估：'+p.big+(p.txt?'（'+p.txt+'）':''));else if(p)L.push('預估：'+p.txt);
   const nm=document.getElementById('name').value.trim();if(nm)L.push('稱呼：'+nm);
   L.push('電話：'+phone());
+  if(S.how)L.push('從哪裡知道曙光：'+howFull());
   L.push('我會再傳幾張常看到蟲的地方的照片。');
   return L.join('\n')}
 const LOG_URL='https://script.google.com/macros/s/AKfycbynCsCZKT9q90UZM0z4aMWrdMcA4616LBBC5P7Kndnz9-wmGmDZDjlZTTGEetomqsPpiA/exec';
@@ -293,9 +296,10 @@ function link(p){
   if(!LOG_URL)return 'https://line.me/R/oaMessage/@541rwcpo/?'+encodeURIComponent(m);
   const town=document.getElementById('town').value.trim(),off=document.getElementById('off').value.trim(),nm=document.getElementById('name').value.trim();
   const q={type:S.type,bug:S.bug.join('、'),size:S.apt||(S.floors?S.floors+(S.fsize?'／每層 '+S.fsize:''):'')||S.size,shop:S.shop,area:S.area,town:town,time:S.time.join('、'),off:off,name:nm,phone:phone(),
-    est:p?(p.big?p.big+' 元':p.txt):'',src:'預約頁',m:m};
+    est:p?(p.big?p.big+' 元':p.txt):'',src:'預約頁',how:howFull(),m:m};
   return LOG_URL+'?'+Object.keys(q).map(k=>k+'='+encodeURIComponent(q[k]||'')).join('&')}
 function phone(){return document.getElementById('phone').value.trim()}
+function howFull(){const o=S.how==='其他'?document.getElementById('howOther').value.trim():'';return S.how+(o?'：'+o:'')}
 const phoneOk=()=>{const d=phone().replace(/\D/g,'');return d.length>=9&&d.length<=12};
 function paint(){
   document.querySelectorAll('.opts').forEach(box=>{const v=S[box.dataset.k];box.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',(Array.isArray(v)?v.includes(b.textContent):v===b.textContent)?'true':'false'))});
@@ -304,10 +308,11 @@ function paint(){
   if(p){est.hidden=false;est.textContent='';const t=document.createElement('div');t.textContent='預估費用';est.appendChild(t);
     if(p.big){const b=document.createElement('b');b.textContent=p.big+' 元';est.appendChild(b)}
     const s=document.createElement('small');s.textContent=(p.txt||'')+'。實際以師傅看過照片或現場為準。';est.appendChild(s)}else est.hidden=true;
-  const ok=S.type&&S.bug.length&&phoneOk(),go=document.getElementById('go');
+  document.getElementById('howOtherWrap').hidden=S.how!=='其他';
+  const ok=S.type&&S.bug.length&&phoneOk()&&S.how,go=document.getElementById('go');
   go.setAttribute('aria-disabled',ok?'false':'true');
   go.href=ok?link(p):'#';
-  document.getElementById('hint').textContent=ok?'會先記下你的需求，再打開 LINE 幫你填好訊息，按送出就好':(!(S.type&&S.bug.length)?'先選要處理的類型和蟲':'再留電話')+'，就能送出（師傅會打電話跟你確認）';
+  document.getElementById('hint').textContent=ok?'會先記下你的需求，再打開 LINE 幫你填好訊息，按送出就好':(!(S.type&&S.bug.length)?'先選要處理的類型和蟲':!phoneOk()?'再留電話':'再選從哪裡知道曙光')+'，就能送出（師傅會打電話跟你確認）';
 }
 paint();
 const cny=new Date(2027,1,5);const d=Math.ceil((cny-new Date(today.getFullYear(),today.getMonth(),today.getDate()))/864e5);

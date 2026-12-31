@@ -70,13 +70,13 @@ var google={script:{get run(){var ok=function(){},fail=function(){};var r=new Pr
 <script>
 var S = {service:null, place:null, date:null, city:null, source:null, ct:[]}, DATA = null, PHOTOS = [];
 var WK = ['日','一','二','三','四','五','六'];
-var REF_SOURCES = ['舊客介紹','BNI','設計師','清潔公司','其他'];
-var FIELDS = ['name','phone','cityc','district','street','problem','referrer'];
+var REF_SOURCES = ['朋友介紹','設計師','舊客'];
+var FIELDS = ['name','phone','cityc','district','street','problem','referrer','srcOther'];
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-var EMB={"services": ["白蟻防治", "除蟑螂", "除螞蟻", "除老鼠", "餐飲定期消毒", "老鼠餌站月租", "除甲醛與異味", "其他／不確定"], "placeTypes": ["住家", "透天", "公寓", "餐飲店", "辦公室", "倉庫", "其他"], "cities": ["屏東縣", "高雄市", "台南市"], "sources": ["FB", "IG", "Threads", "Google搜尋", "Google地圖", "LINE官方帳號", "BNI", "設計師", "清潔公司", "舊客介紹", "其他"], "contactTimes": ["上午 9–12 點", "下午 12–6 點", "晚上 6–9 點", "隨時都可以"]};
-var BOOT=(function(){var c=null;try{c=JSON.parse(localStorage.getItem("dawnBookCfg")||"null")}catch(e){}c=c&&c.services?c:EMB;var d=[],t=Date.now()+8*3600e3;for(var i=1;i<=92;i++){var x=new Date(t+i*864e5);d.push({date:x.toISOString().slice(0,10),weekday:x.getUTCDay()})}c.days=d;return c})();
-google.script.run.withSuccessHandler(function(c){try{localStorage.setItem("dawnBookCfg",JSON.stringify(c))}catch(e){}}).getConfig();
+var EMB={"services": ["白蟻防治", "除蟑螂", "除螞蟻", "除老鼠", "餐飲定期消毒", "老鼠餌站月租", "除甲醛與異味", "其他／不確定"], "placeTypes": ["住家", "透天", "公寓", "餐飲店", "辦公室", "倉庫", "其他"], "cities": ["屏東縣", "高雄市", "台南市"], "sources": ["FB粉專", "FB地方社團", "IG", "Threads", "Threads 海巡", "YouTube", "朋友介紹", "設計師", "舊客", "其他"], "contactTimes": ["上午 9–12 點", "下午 12–6 點", "晚上 6–9 點", "隨時都可以"]};
+var BOOT=(function(){var c=null;try{c=JSON.parse(localStorage.getItem("dawnBookCfg2")||"null")}catch(e){}c=c&&c.services?c:EMB;var d=[],t=Date.now()+8*3600e3;for(var i=1;i<=92;i++){var x=new Date(t+i*864e5);d.push({date:x.toISOString().slice(0,10),weekday:x.getUTCDay()})}c.days=d;return c})();
+google.script.run.withSuccessHandler(function(c){try{localStorage.setItem("dawnBookCfg2",JSON.stringify(c))}catch(e){}}).getConfig();
 function load(){ if(BOOT){DATA=BOOT;render();return;} google.script.run.withSuccessHandler(function(d){DATA=d;render();}).withFailureHandler(function(){ $('app').innerHTML='<p class="err">暫時讀不到時段，請稍後再試，或用 LINE 預約。</p>'; }).getConfig(); }
 function dayObj(){ for(var i=0;i<DATA.days.length;i++) if(DATA.days[i].date===S.date) return DATA.days[i]; return null; }
 function btns(key, list, cls){ var h='<div class="grid '+(cls||'g2')+'">'; list.forEach(function(v){ h+='<button class="opt'+(S[key]===v?' sel':'')+'" data-k="'+key+'" data-v="'+esc(v)+'">'+esc(v)+'</button>'; }); return h+'</div>'; }
@@ -98,7 +98,8 @@ function render(){
   h+='<section><h2><i>'+(++n)+'</i>狀況說明 <span class="sub">（選填，可傳照片）</span></h2><div class="fields"><textarea id="problem" placeholder="例：廚房晚上很多小蟑螂、木地板有細粉"></textarea>'+
      '<label class="addph" for="ph">＋ 加照片（最多 3 張）</label><input id="ph" type="file" accept="image/*" multiple hidden>'+
      '<div class="photos">'+PHOTOS.map(function(p){return '<img src="'+p+'" alt="">';}).join('')+'</div></div></section>';
-  h+='<section><h2><i>'+(++n)+'</i>怎麼知道我們的</h2>'+btns('source',DATA.sources,'g3');
+  h+='<section><h2><i>'+(++n)+'</i>從哪裡知道曙光 <span class="req">（必選）</span></h2>'+btns('source',DATA.sources,'g3');
+  if(S.source==='其他') h+='<div class="fields" style="margin-top:10px">'+field('srcOther','從哪裡知道的？ <span class="sub">（選填，補一句）</span>','maxlength="40" placeholder="例：路邊看到招牌"')+'</div>';
   if(REF_SOURCES.indexOf(S.source)>=0) h+='<div class="fields" style="margin-top:10px">'+field('referrer','介紹人姓名 <span class="sub">（選填）</span>')+'</div>';
   h+='</section>';
   h+='<details class="pv"><summary>個資怎麼用？（點開看）</summary><p>曙光除蟲收集你的姓名、電話、地址、照片和狀況說明，只用來<b>安排到府評估、報價、施作、保固和開發票</b>，不會賣給或提供給其他公司。</p><p>資料存在曙光的 Google 帳號，只有老闆和負責的師傅看得到。沒有成交的預約，約 1 年後刪除；有施作的，依病媒防治法規保存施作紀錄 3 年（保固期較長的保存到保固結束）。</p><p>你隨時可以在 LINE 或電話（0987-312-528）要求查看、更正、停止使用或刪除你的資料。不提供資料不影響你打電話詢問，但線上預約需要姓名、電話和地址才能安排。</p></details>';
@@ -109,6 +110,7 @@ function render(){
   $('app').innerHTML=h;
   FIELDS.forEach(function(k){ if(keep[k]!=null && $(k)) $(k).value=keep[k]; });
   $('ph').addEventListener('change',addPhotos);
+  if($('srcOther')){ if(S.srcNote) $('srcOther').value=S.srcNote; $('srcOther').addEventListener('input',function(){ S.srcNote=this.value; }); }
   summary();
 }
 function summary(){
@@ -140,8 +142,8 @@ function lineUrl(r){
 function submit(){
   var v=function(k){return $(k)?$(k).value:'';};
   var err=$('err'), f={service:S.service,place:S.place,date:S.date==='any'?'':S.date,contact:S.ct,city:S.city==='＋其他縣市'?v('cityc').trim():S.city,district:v('district'),street:v('street'),name:v('name'),phone:v('phone'),
-    problem:v('problem'),photos:PHOTOS,source:S.source,referrer:v('referrer'),consent:$('consent').checked,privacy:$('privacy').checked};
-  var miss = !f.service?'請選擇要處理的項目':!f.place?'請選擇場所類型':!f.contact.length?'請選方便接電話的時間':!f.city?'請選擇縣市':!f.district.trim()?'請填鄉鎮市區':!f.name.trim()?'請填姓名':f.phone.replace(/\D/g,'').length<8?'請填正確的電話':!f.source?'請選擇怎麼知道我們的':!f.privacy?'請勾選同意個資說明':'';
+    problem:v('problem'),photos:PHOTOS,source:S.source,sourceNote:S.source==='其他'?v('srcOther').trim():'',referrer:v('referrer'),consent:$('consent').checked,privacy:$('privacy').checked};
+  var miss = !f.service?'請選擇要處理的項目':!f.place?'請選擇場所類型':!f.contact.length?'請選方便接電話的時間':!f.city?'請選擇縣市':!f.district.trim()?'請填鄉鎮市區':!f.name.trim()?'請填姓名':f.phone.replace(/\D/g,'').length<8?'請填正確的電話':!f.source?'請選擇從哪裡知道曙光':!f.privacy?'請勾選同意個資說明':'';
   if(miss){ err.textContent=miss; err.hidden=false; return; }
   err.hidden=true; var go=$('go'); go.disabled=true; go.textContent='送出中…';
   google.script.run.withSuccessHandler(function(r){
