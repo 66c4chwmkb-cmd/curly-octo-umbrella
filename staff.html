@@ -614,7 +614,7 @@ function plStart(it,d){
   else if(ym>today.slice(0,7)) sug=ym+'-01';
   var who=String(it.who||'').split(/[、＋,，]/).filter(function(w){ return (d.workers||['竝帆','律坤']).indexOf(w.trim())>=0; }).map(function(w){return w.trim();});
   var t=p?plT0(p.t):'', hrs=1;
-  if(p){ var s=plMin(p.t), e=plEnd(p.t); if(s!=null&&e!=null&&e>s) hrs=Math.min(8,Math.round((e-s)/30)/2); if(/整天/.test(p.t)) hrs=24; if(/上午|下午|晚上/.test(p.t)) t=p.t.match(/上午|下午|晚上/)[0]; }
+  if(p){ var s=plMin(p.t), e=plEnd(p.t); if(s!=null&&e!=null&&e>s) hrs=[0.5,1,2,3,4,6,8].reduce(function(b,x){return Math.abs(x-(e-s)/60)<Math.abs(b-(e-s)/60)?x:b;},1); if(/整天/.test(p.t)) hrs=24; if(/上午|下午|晚上/.test(p.t)) t=p.t.match(/上午|下午|晚上/)[0]; }
   return {date:sug,time:t,hours:hrs,workers:who,services:PL_SVC(it.what+' '+it.name),address:it.address||'',phone:it.phone||'',note:''};
 }
 function plMonthDays(ym){ var y=+ym.slice(0,4), m=+ym.slice(5,7), n=new Date(Date.UTC(y,m,0)).getUTCDate(), a=[]; for(var i=1;i<=n;i++) a.push(ym+'-'+('0'+i).slice(-2)); return a; }
@@ -633,7 +633,7 @@ function plForm(it,d){
   if(same.length) h+='<div class="pday-list"><b>'+esc(plMD(F.date))+' 已經排了：</b>'+same.map(function(x){return '<div>'+esc((x.t||'時間未定')+' '+x.name+'（'+(x.who||'待定')+'）')+'</div>';}).join('')+'</div>';
   h+='<label>幾點開始'+(F.hours===24?'':F.time?'：<span class="pval">'+esc(F.time)+'</span>':'')+'</label>';
   if(F.hours!==24){ h+='<div class="pchips wrap">'+['上午','下午','晚上'].concat((D&&D.slots)||['08:00','09:00','10:00','11:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00']).map(function(t){return '<button class="pchip sm'+(F.time===t?' on':'')+'" data-pl="ft" data-v="'+t+'" type="button">'+t+'</button>';}).join('')+'</div>'; }
-  h+='<label>做多久</label><div class="pchips wrap">'+[[0.5,'半小時'],[1,'1 小時'],[2,'2 小時'],[3,'3 小時'],[4,'4 小時'],[24,'一整天']].map(function(x){return '<button class="pchip sm'+(F.hours===x[0]?' on':'')+'" data-pl="fh" data-v="'+x[0]+'" type="button">'+x[1]+'</button>';}).join('')+'</div>';
+  h+='<label>做多久</label><div class="pchips wrap">'+[[0.5,'半小時'],[1,'1 小時'],[2,'2 小時'],[3,'3 小時'],[4,'4 小時'],[6,'6 小時'],[8,'8 小時'],[24,'一整天']].map(function(x){return '<button class="pchip sm'+(F.hours===x[0]?' on':'')+'" data-pl="fh" data-v="'+x[0]+'" type="button">'+x[1]+'</button>';}).join('')+'</div>';
   h+='<label>做什麼</label><div class="pchips wrap">'+((D&&D.services)||['定期消毒','老鼠巡檢','場勘','白蟻防治','居家除蟲','除甲醛']).filter(function(s){return s!=='跑業務'&&s!=='採購材料';}).map(function(s){return '<button class="pchip sm'+(F.services.indexOf(s)>=0?' on':'')+'" data-pl="fs" data-v="'+esc(s)+'" type="button">'+esc(s)+'</button>';}).join('')+'</div>';
   h+='<label for="paddr">地址</label><input id="paddr" value="'+esc(F.address)+'" placeholder="選填">';
   h+='<label for="pphone">電話</label><input id="pphone" inputmode="tel" value="'+esc(F.phone)+'" placeholder="選填">';
