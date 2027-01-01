@@ -381,7 +381,7 @@ function renderEdit(j){
 function renderList(){
   if(!CM)CM=today().slice(0,7);
   var y=+CM.slice(0,4), mo=+CM.slice(5,7), ms=Date.parse(CM+'-01T00:00:00+08:00'), me=Date.parse(ymAdd(CM,1)+'-01T00:00:00+08:00');
-  var jobs=D.events.filter(function(ev){return /^〔|^【客人預約】/.test(ev.t)&&ev.e>Date.now()&&ev.s<me&&ev.e>ms;}).sort(function(a,b){return a.s-b.s;});
+  var jobs=D.events.filter(function(ev){return !ev.hidden&&/^〔|^【客人預約】/.test(ev.t)&&ev.e>Date.now()&&ev.s<me&&ev.e>ms;}).sort(function(a,b){return a.s-b.s;});
   var h=navBar(),last='';
   if(LOADED[CM]==='…') h+='<p class="note">讀取這個月的工作中…</p>';
   else if(!jobs.length) h+='<p class="note">'+y+' 年 '+mo+' 月沒有排程頁或客人預約的工作。</p>';
