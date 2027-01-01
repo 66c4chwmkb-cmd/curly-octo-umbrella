@@ -41,7 +41,7 @@ label{display:block;font-weight:700;margin:6px 0 4px;font-size:.95rem}
 .msg{white-space:pre-line;background:var(--chip);border-radius:10px;padding:12px;font-size:.95rem}
 .btn{display:block;text-align:center;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:900;text-decoration:none;cursor:pointer;width:100%}
 .b-line{background:#06C755;color:#fff}.b-copy{background:var(--teal);color:#fff}.b-sms{background:var(--chip);color:var(--ink)}.b-back{background:var(--card);color:var(--ink);border:2px solid var(--line)}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .tab{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
 .tab.on{background:var(--teal);border-color:var(--teal);color:#fff}
 .job{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
@@ -63,10 +63,45 @@ label{display:block;font-weight:700;margin:6px 0 4px;font-size:.95rem}
 select.in{width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 .lotl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.9rem}.lotl b{color:var(--teal)}.lotl.zero{opacity:.5}
 .warn{color:#B3261E;font-weight:700}.soon{color:#C25A00;font-weight:700}.ok{color:#2E7D4F;font-weight:700}
+.pnav{display:flex;align-items:center;justify-content:space-between;gap:8px}.pnav b{font-size:1.15rem;color:var(--teal)}
+.pbtn{min-width:52px;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);font:inherit;font-size:1.2rem;font-weight:700;color:var(--ink);cursor:pointer}
+.pbtn.wide{width:100%;font-size:1rem;margin-top:4px}
+.plink{background:none;border:0;color:var(--blue);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 0;align-self:center}
+.pkinds,.pchips{display:flex;gap:8px;flex-wrap:wrap}
+.pchip{min-height:44px;padding:6px 14px;border-radius:22px;border:2px solid var(--line);background:var(--card);font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.pchip.on{background:var(--orange);border-color:var(--orange);color:#fff}.pchip.sm{min-height:40px;padding:4px 11px;font-size:.92rem}
+.pkinds .pchip.on{background:var(--teal);border-color:var(--teal)}
+.psum{display:flex;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.95rem}.psum b{font-size:1.1rem}.psum .late{color:#B3261E}
+.psec{margin:6px 0 -8px;font-size:1.05rem}
+.parea{font-weight:900;color:var(--teal);margin:4px 0 -10px;display:flex;justify-content:space-between}.parea small{color:var(--muted);font-weight:500}
+.pcard{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.pcard.act{border-color:var(--orange)}
+.ptop{display:grid;grid-template-columns:1fr auto;gap:2px 10px;cursor:pointer}
+.pnm{font-weight:900;font-size:1.05rem;line-height:1.3}.pdue{font-weight:700;font-size:.9rem;white-space:nowrap;color:var(--muted)}.pdue.late{color:#B3261E}.pdue.soon{color:#C25A00}
+.pprev{grid-column:1/-1;color:var(--muted);font-size:.9rem}
+.pmore{font-size:.9rem;color:var(--ink);background:var(--chip);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.phit{font-size:.88rem;color:#C25A00;font-weight:700}
+.pgo{min-height:46px;border-radius:12px;border:0;background:var(--orange);color:#fff;font:inherit;font-weight:900;font-size:1.05rem;cursor:pointer}
+.ptag{display:inline-block;margin-left:6px;padding:0 8px;border-radius:10px;font-size:.75rem;font-weight:700;vertical-align:2px;background:var(--chip);color:var(--teal)}
+.ptag.k-個人{background:#FDE7DC;color:#A5421A}.ptag.k-慶旺{background:#E3EEF8;color:#1F5C85}.ptag.k-待確認{background:#F1E9C9;color:#6D5A12}
+.pjob{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pjob.bad{border:2px solid #B3261E}.pjob.warn{border:2px solid #E8A33A}
+.pjob .pt{flex:0 0 78px;font-weight:700;font-size:.9rem;color:var(--teal)}.pjob .pn{flex:1;font-weight:700;display:flex;flex-direction:column}
+.pjob small{color:var(--muted);font-weight:500}.pjob em{font-style:normal;color:#B3261E;font-size:.85rem}
+.pform{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);padding-top:8px}
+.pform label{margin:8px 0 2px}.pval{color:var(--orange)}
+.pcal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.pwk{text-align:center;font-size:.8rem;color:var(--muted);font-weight:700}
+.pday{position:relative;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font:inherit;font-weight:700;color:var(--ink);cursor:pointer;padding:0}
+.pday.due{border-color:var(--teal)}.pday.on{background:var(--orange);border-color:var(--orange);color:#fff}.pday:disabled{opacity:.3;cursor:default}
+.pday i{position:absolute;top:1px;right:3px;font-style:normal;font-size:.68rem;color:var(--blue)}.pday.on i{color:#fff}
+.pday-list{background:var(--chip);border-radius:10px;padding:8px 10px;font-size:.88rem}
+.warnbox{white-space:pre-line;background:#FFF4E0;border:2px solid #E8A33A;border-radius:10px;padding:8px 10px;font-weight:700;color:#8A4B00;margin:4px 0}
+.pok{background:#E6F4EA;border:2px solid #2E7D4F;color:#1E5A36;border-radius:12px;padding:10px 12px;font-weight:700}
+.go.alt{background:#B3261E;margin-top:6px}
 </style></head>
 <body><div class="wrap">
 <div class="head"><b>曙光排工作</b><small>點按鈕排好，就會進日曆</small></div>
-<div class="tabs" id="tabs" hidden><button class="tab on" data-tab="new">＋ 排新工作</button><button class="tab" data-tab="list">已排的工作</button><button class="tab" data-tab="buy">購入藥劑</button></div>
+<div class="tabs" id="tabs" hidden><button class="tab" data-tab="plan">📋 本月排班</button><button class="tab on" data-tab="new">＋ 排新工作</button><button class="tab" data-tab="list">已排的工作</button><button class="tab" data-tab="buy">購入藥劑</button></div>
 <p class="picked" id="sync" hidden style="text-align:center;margin:8px 0 0"></p>
 <div id="app" style="margin-top:16px"><p class="loading">讀取中…</p></div>
 </div>
@@ -84,7 +119,8 @@ var google={script:{get run(){var ok=function(){},fail=function(){};var r=new Pr
 <script>
 var WK=['日','一','二','三','四','五','六'], D=null, PIN='';
 var TAB='new';
-function show(){TAB==='list'?renderList():TAB==='buy'?renderBuy():render();}
+try{var _t=localStorage.getItem('dawnTab');if(/^(new|list|buy|plan)$/.test(_t))TAB=_t;}catch(e){}
+function show(){document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.dataset.tab===TAB)});TAB==='plan'?renderPlan():TAB==='list'?renderList():TAB==='buy'?renderBuy():render();}
 var S={workers:[],storeIdx:null,caseIdx:null,services:[],dates:[],times:[],hours:1,meds:[]};
 document.addEventListener('change',function(e){ if(e.target.id==='scat'&&$('saveStore'))$('saveStore').checked=true;
   if(e.target.id==='cmm'||e.target.id==='cmy'){ goMonth($('cmy').value+'-'+('0'+$('cmm').value).slice(-2)); return; }
@@ -360,7 +396,7 @@ function renderList(){
 }
 document.addEventListener('click',function(e){
   var cmb=e.target.closest('[data-cm]'); if(cmb){ if(!cmb.disabled) goMonth(ymAdd(CM||today().slice(0,7),Number(cmb.dataset.cm))); return; }
-  var tb=e.target.closest('.tab'); if(tb){TAB=tb.dataset.tab;BUY.ok='';renderMedLog.j=null;S.meds=[];document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===tb)}); show(); return;}
+  var tb=e.target.closest('.tab'); if(tb){TAB=tb.dataset.tab;try{localStorage.setItem('dawnTab',TAB);}catch(x){}BUY.ok='';renderMedLog.j=null;S.meds=[];document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===tb)}); show(); return;}
   var ej=e.target.closest('[data-ej]'); if(ej){ E=null; renderEdit(renderList.jobs[Number(ej.dataset.ej)]); return; }
   var ek=e.target.closest('[data-ek]'); if(ek&&E){ if($('edloc'))E.loc=$('edloc').value; var k=ek.dataset.ek,v=ek.dataset.v;
     if(k==='who') tog(E.who,v); else if(k==='hours'){E.hours=Number(v); if(E.hours===24)E.time='整天'; else if(E.time==='整天')E.time=null;} else E[k]=v;
@@ -460,6 +496,213 @@ function done(f,r){
   $('copyMsg').onclick=function(){var b=this;navigator.clipboard.writeText(msg).then(function(){b.textContent='已複製，去 LINE 貼上';}).catch(function(){var r=document.createRange();r.selectNodeContents($('msg'));var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='已選取，按「拷貝」';});};
   $('again').onclick=function(){S={workers:S.workers,storeIdx:null,caseIdx:null,services:[],dates:[],times:[],hours:1,meds:[]};load();};
 }
+/* ===== 2027-01-01 本月排班：還沒排的案場在上面（同一區的排一起）、已排的按日期、上個月對照。資料由後端依密碼過濾（師傅只看公司案件） ===== */
+var PL={ym:'',data:{},open:{},form:null,kind:'全部',showPrev:false,ownerAsk:false,msg:''};
+function plYm(){ if(!PL.ym) PL.ym=todayTW().slice(0,7); return PL.ym; }
+function plKey(ym){ return 'dawnPlan|'+ym+'|'+PIN; }
+function plLoad(ym,force){
+  var d=PL.data[ym];
+  if(!d){ try{ d=JSON.parse(localStorage.getItem(plKey(ym))||'null'); }catch(e){} if(d){ d._old=true; PL.data[ym]=d; } }
+  if(d&&d._loading&&!force) return;
+  if(d) d._loading=true; else PL.data[ym]={_loading:true,_none:true};
+  google.script.run.withSuccessHandler(function(r){
+    PL.data[ym]=r; try{ localStorage.setItem(plKey(ym),JSON.stringify(r)); }catch(e){}
+    if(TAB==='plan'&&plYm()===ym&&!PL.form) renderPlan();
+  }).withFailureHandler(function(e){
+    var x=PL.data[ym]; if(x){ x._loading=false; x._err=(e&&e.message)||'讀取失敗'; }
+    if(TAB==='plan'&&plYm()===ym) renderPlan();
+  }).staffPlan(PIN,ym);
+}
+function plMD(ds){ var p=String(ds||'').split('-'); return p.length<3?'':(+p[1])+'/'+(+p[2])+'（'+WK[wkOf(ds)]+'）'; }
+function plT0(t){ var m=String(t||'').match(/(\d{1,2}):(\d{2})/); return m?('0'+m[1]).slice(-2)+':'+m[2]:''; }
+function plMin(t){ var m=String(t||'').match(/(\d{1,2}):(\d{2})/); return m?(+m[1])*60+(+m[2]):null; }
+function plEnd(t){ var m=String(t||'').match(/[–~\-](\d{1,2}):(\d{2})/); return m?(+m[1])*60+(+m[2]):null; }
+function plTag(k){ return k&&k!=='公司'?'<span class="ptag k-'+esc(k)+'">'+esc(k)+'</span>':''; }
+function plOkKind(k){ return PL.kind==='全部'||PL.kind===k; }
+/* 已排的：工作安排明細有日期的列＋日曆上的 */
+function plBooked(d){
+  var a=[];
+  (d.items||[]).forEach(function(it,i){ if(it.date) a.push({d:it.date,t:it.time,who:it.who,name:it.name,kind:it.kind,done:it.done,what:it.what,i:i}); });
+  (d.cal||[]).forEach(function(c){ a.push({d:c.d,t:c.t+(c.end?'–'+c.end:''),who:c.who,name:c.name,kind:c.kind,what:c.what,cal:1}); });
+  a.sort(function(x,y){ return x.d<y.d?-1:x.d>y.d?1:(plMin(x.t)==null?-1:plMin(x.t))-(plMin(y.t)==null?-1:plMin(y.t)); });
+  // 同一人同一天：時間重疊＝撞到；接太緊（不到 30 分鐘、不同地方）＝沒車程
+  a.forEach(function(x,i){ var xs=plMin(x.t); if(xs==null) return; var xe=plEnd(x.t); if(xe==null) xe=xs+60;
+    a.forEach(function(y,j){ if(j<=i||y.d!==x.d) return; var ys=plMin(y.t); if(ys==null) return; var ye=plEnd(y.t); if(ye==null) ye=ys+60;
+      var same=x.who.split(/[、＋]/).filter(function(w){ return w&&w!=='待定'&&y.who.indexOf(w)>=0; });
+      if(!same.length) return;
+      if(xs<ye&&ys<xe){ x.clash=y.name; y.clash=x.name; }
+      else if(Math.abs(ys-xe)<30||Math.abs(xs-ye)<30){ if(!x.clash) x.tight=y.name; if(!y.clash) y.tight=x.name; }
+    }); });
+  return a;
+}
+function plDueCls(it,today){ if(!it.due) return ''; var n=(Date.parse(it.due)-Date.parse(today))/864e5; return n<0?'late':n<=3?'soon':''; }
+function renderPlan(){
+  var ym=plYm(), d=PL.data[ym]; if(!d||(!d.items&&!d._loading)) { plLoad(ym); d=PL.data[ym]; }
+  var y=+ym.slice(0,4), m=+ym.slice(5,7), t0=todayTW().slice(0,7);
+  var h='<div class="pnav"><button class="pbtn" data-pl="mon" data-v="-1" type="button" aria-label="上個月">‹</button><b>'+y+' 年 '+m+' 月排班</b><button class="pbtn" data-pl="mon" data-v="1" type="button" aria-label="下個月">›</button></div>';
+  if(ym!==t0) h+='<button class="plink" data-pl="mon" data-v="0" type="button">回到這個月</button>';
+  if(d&&d.owner) h+='<div class="pkinds">'+['全部','公司','個人','慶旺'].map(function(k){return '<button class="pchip'+(PL.kind===k?' on':'')+'" data-pl="kind" data-v="'+k+'" type="button">'+k+'</button>';}).join('')+'</div>';
+  if(PL.msg) h+='<div class="pok">'+esc(PL.msg)+'</div>';
+  if(!d||d._none){ h+='<p class="loading">讀取中…</p>'; $('app').innerHTML=h+plOwnerBox(d); return; }
+  if(d._err&&!d.items){ h+='<p class="err">'+esc(d._err)+'</p><button class="btn b-back" data-pl="retry" type="button">再試一次</button>'; $('app').innerHTML=h; return; }
+  if(d._loading||d._old) h+='<p class="note" style="text-align:center">更新最新資料中…（可以先看）</p>';
+  var today=d.today||todayTW(), pend=[], groups={}, order=[];
+  (d.items||[]).forEach(function(it,i){ if(it.date||it.done||!plOkKind(it.kind)) return; it._i=i; pend.push(it); });
+  pend.sort(function(a,b){ return (a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:0; });
+  pend.forEach(function(it){ var g=it.area||'其他地區'; if(!groups[g]){groups[g]=[];order.push(g);} groups[g].push(it); });
+  var booked=plBooked(d).filter(function(x){ return plOkKind(x.kind); });
+  var clash=booked.filter(function(x){return x.clash;}).length, late=pend.filter(function(it){return plDueCls(it,today)==='late';}).length;
+  h+='<div class="psum"><span>還沒排 <b>'+pend.length+'</b></span><span>已排 <b>'+booked.length+'</b></span>'+(late?'<span class="late">逾期 <b>'+late+'</b></span>':'')+(clash?'<span class="late">撞時段 <b>'+clash/2+'</b></span>':'')+'</div>';
+  if(d.estimated) h+='<p class="note">這個月工作安排表還沒建，下面是照每月週期的預估，排了就會記進表裡。</p>';
+  // 還沒排
+  h+='<h3 class="psec">還沒排的'+(pend.length?'（同一區的排在一起，可以排同一天）':'')+'</h3>';
+  if(!pend.length) h+='<p class="note">'+(ym<t0?'這個月沒有還沒排的案場。':'都排好了 👍')+'</p>';
+  order.forEach(function(g){
+    h+='<div class="parea">📍 '+esc(g)+'<small>'+groups[g].length+' 家</small></div>';
+    groups[g].forEach(function(it){ h+=plCard(it,today,d); });
+  });
+  // 已排
+  h+='<h3 class="psec">已排的</h3>';
+  if(!booked.length) h+='<p class="note">還沒有排好的工作。</p>';
+  var last='';
+  booked.forEach(function(x){
+    if(x.d!==last){ h+='<p class="dayh">'+esc(plMD(x.d))+'</p>'; last=x.d; }
+    h+='<div class="pjob'+(x.clash?' bad':x.tight?' warn':'')+'"><span class="pt">'+esc(x.t||'時間未定')+'</span><span class="pn">'+(x.done?'✅ ':'')+esc(x.name)+plTag(x.kind)+'<small>'+esc(x.who||'人員待定')+(x.what?'・'+esc(x.what):'')+'</small>'+
+      (x.clash?'<em>⚠ 跟「'+esc(x.clash)+'」同一人同時段，要錯開</em>':x.tight?'<em>⚠ 跟「'+esc(x.tight)+'」接太緊，中間沒有車程時間</em>':'')+'</span></div>';
+  });
+  if(booked.length) h+='<p class="note">要改時間或刪除，到「已排的工作」。</p>';
+  // 上個月
+  var pv=(d.prev||[]).filter(function(x){return plOkKind(x.kind);});
+  h+='<button class="pbtn wide" data-pl="prev" type="button">'+(PL.showPrev?'▲ 收起':'▼ 看')+' '+(+d.prevYm.slice(5,7))+' 月整月排班（'+pv.length+' 筆）</button>';
+  if(PL.showPrev){ last='';
+    if(!pv.length) h+='<p class="note">上個月沒有紀錄。</p>';
+    pv.forEach(function(x){ if(x.d!==last){ h+='<p class="dayh">'+esc(plMD(x.d))+'</p>'; last=x.d; }
+      h+='<div class="pjob"><span class="pt">'+esc(x.t||'')+'</span><span class="pn">'+esc(x.name)+plTag(x.kind)+'<small>'+esc(x.who||'')+(x.what?'・'+esc(x.what):'')+'</small></span></div>'; });
+  }
+  h+=plOwnerBox(d);
+  $('app').innerHTML=h;
+  if(PL.form) plFormAfter();
+}
+function plOwnerBox(d){
+  if(d&&d.owner) return '';
+  if(!PL.ownerAsk) return '<button class="plink" data-pl="owner" type="button">老闆模式（看個人、慶旺案件）</button>';
+  return '<div class="pform"><label for="opin">老闆密碼</label><input id="opin" type="password" inputmode="numeric" autocomplete="off"><p class="err" id="operr" hidden></p><button class="go" data-pl="ownergo" type="button">進入老闆模式</button></div>';
+}
+function plCard(it,today,d){
+  var k=it.row?'r'+it.row:it.tpl?'t'+it.tpl:'b'+it.book, open=PL.open[k], f=PL.form&&PL.form.k===k;
+  var pv=(it.prev||[]).slice(0,4).map(function(p){return plMD(p.d)+' '+(plT0(p.t)||p.t||'')+' '+p.who;}).join('、');
+  var dc=plDueCls(it,today);
+  var h='<div class="pcard'+(f?' act':'')+'" data-k="'+esc(k)+'"><div class="ptop" data-pl="open" data-v="'+esc(k)+'">'+
+    '<div class="pnm">'+esc(it.name)+plTag(it.kind)+'</div>'+
+    '<div class="pdue '+dc+'">'+(it.due?(dc==='late'?'已過期 ':'到期 ')+esc(plMD(it.due)):'到期未定')+'</div>'+
+    '<div class="pprev">上月：'+(pv?esc(pv):'沒有紀錄')+'</div></div>';
+  if(it.calHit) h+='<div class="phit">日曆上已經有：'+esc(plMD(it.calHit.d)+' '+it.calHit.t+' '+it.calHit.who)+'（工作安排表還沒填日期）</div>';
+  if(open&&!f) h+='<div class="pmore">'+(it.what?'<div>做什麼：'+esc(it.what)+'</div>':'')+'<div>誰去：'+esc(it.who||'待定')+'</div>'+(it.cycle?'<div>週期：'+esc(it.cycle)+'</div>':'')+(it.last?'<div>上次施作：'+esc(plMD(it.last))+'</div>':'')+
+    (it.address?'<div>地址：'+esc(it.address)+'</div>':'')+(it.note?'<div>備註：'+esc(it.note)+'</div>':'')+'</div>';
+  if(f) h+=plForm(it,d);
+  else h+='<button class="pgo" data-pl="form" data-v="'+esc(k)+'" type="button">排班</button>';
+  return h+'</div>';
+}
+function plFind(k){ var d=PL.data[plYm()]; return (d.items||[]).filter(function(it){ return (it.row?'r'+it.row:it.tpl?'t'+it.tpl:'b'+it.book)===k; })[0]; }
+var PL_SVC=function(w){ var out=[]; (D&&D.services||[]).forEach(function(s){ if(s!=='跑業務'&&s!=='採購材料'&&s!=='其他'&&String(w).indexOf(s.replace('防治',''))>=0) out.push(s); });
+  if(/老鼠|鼠/.test(w)&&out.indexOf('老鼠巡檢')<0) out.push('老鼠巡檢'); if(/場勘/.test(w)&&out.indexOf('場勘')<0) out.push('場勘');
+  if(!out.length) out.push(/白蟻/.test(w)?'白蟻防治':/甲醛/.test(w)?'除甲醛':/居家|住家|蟑|螞蟻/.test(w)?'居家除蟲':'定期消毒'); return out; };
+function plStart(it,d){
+  var ym=plYm(), today=d.today||todayTW(), p=(it.prev||[])[0], sug='';
+  if(it.due&&it.due.slice(0,7)===ym&&it.due>=today) sug=it.due;
+  else if(today.slice(0,7)===ym){ var t=new Date(Date.parse(today)+864e5).toISOString().slice(0,10); sug=t.slice(0,7)===ym?t:today; }
+  else if(ym>today.slice(0,7)) sug=ym+'-01';
+  var who=String(it.who||'').split(/[、＋,，]/).filter(function(w){ return (d.workers||['竝帆','律坤']).indexOf(w.trim())>=0; }).map(function(w){return w.trim();});
+  var t=p?plT0(p.t):'', hrs=1;
+  if(p){ var s=plMin(p.t), e=plEnd(p.t); if(s!=null&&e!=null&&e>s) hrs=[0.5,1,2,3,4,6,8].reduce(function(b,x){return Math.abs(x-(e-s)/60)<Math.abs(b-(e-s)/60)?x:b;},1); if(/整天/.test(p.t)) hrs=24; if(/上午|下午|晚上/.test(p.t)) t=p.t.match(/上午|下午|晚上/)[0]; }
+  return {date:sug,time:t,hours:hrs,workers:who,services:PL_SVC(it.what+' '+it.name),address:it.address||'',phone:it.phone||'',note:''};
+}
+function plMonthDays(ym){ var y=+ym.slice(0,4), m=+ym.slice(5,7), n=new Date(Date.UTC(y,m,0)).getUTCDate(), a=[]; for(var i=1;i<=n;i++) a.push(ym+'-'+('0'+i).slice(-2)); return a; }
+function plForm(it,d){
+  var F=PL.form, today=d.today||todayTW(), booked=plBooked(d), h='<div class="pform">';
+  h+='<label>誰去</label><div class="pchips">'+(d.workers||['竝帆','律坤']).map(function(w){return '<button class="pchip'+(F.workers.indexOf(w)>=0?' on':'')+'" data-pl="fw" data-v="'+esc(w)+'" type="button">'+esc(w)+'</button>';}).join('')+'</div>';
+  // 日期：這個月的月曆，有工作的日子標人數
+  var days=plMonthDays(plYm()), first=wkOf(days[0]);
+  h+='<label>哪一天'+(F.date?'：<span class="pval">'+esc(plMD(F.date))+'</span>':'')+'</label><div class="pcal">'+WK.map(function(w){return '<span class="pwk">'+w+'</span>';}).join('');
+  for(var i=0;i<first;i++) h+='<span></span>';
+  days.forEach(function(ds){ var n=booked.filter(function(x){ return x.d===ds&&(!F.workers.length||F.workers.some(function(w){return x.who.indexOf(w)>=0;})); }).length;
+    h+='<button class="pday'+(F.date===ds?' on':'')+(ds===it.due?' due':'')+'" data-pl="fd" data-v="'+ds+'" type="button"'+(ds<today?' disabled':'')+'>'+(+ds.slice(8))+(n?'<i>'+n+'</i>':'')+'</button>'; });
+  h+='</div><p class="note">數字＝那天'+(F.workers.length?F.workers.join('、'):'')+'已經有幾個工作；框起來的是到期日。</p>';
+  // 那天已經有的
+  var same=F.date?booked.filter(function(x){return x.d===F.date;}):[];
+  if(same.length) h+='<div class="pday-list"><b>'+esc(plMD(F.date))+' 已經排了：</b>'+same.map(function(x){return '<div>'+esc((x.t||'時間未定')+' '+x.name+'（'+(x.who||'待定')+'）')+'</div>';}).join('')+'</div>';
+  h+='<label>幾點開始'+(F.hours===24?'':F.time?'：<span class="pval">'+esc(F.time)+'</span>':'')+'</label>';
+  if(F.hours!==24){ h+='<div class="pchips wrap">'+['上午','下午','晚上'].concat((D&&D.slots)||['08:00','09:00','10:00','11:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00']).map(function(t){return '<button class="pchip sm'+(F.time===t?' on':'')+'" data-pl="ft" data-v="'+t+'" type="button">'+t+'</button>';}).join('')+'</div>'; }
+  h+='<label>做多久</label><div class="pchips wrap">'+[[0.5,'半小時'],[1,'1 小時'],[2,'2 小時'],[3,'3 小時'],[4,'4 小時'],[6,'6 小時'],[8,'8 小時'],[24,'一整天']].map(function(x){return '<button class="pchip sm'+(F.hours===x[0]?' on':'')+'" data-pl="fh" data-v="'+x[0]+'" type="button">'+x[1]+'</button>';}).join('')+'</div>';
+  h+='<label>做什麼</label><div class="pchips wrap">'+((D&&D.services)||['定期消毒','老鼠巡檢','場勘','白蟻防治','居家除蟲','除甲醛']).filter(function(s){return s!=='跑業務'&&s!=='採購材料';}).map(function(s){return '<button class="pchip sm'+(F.services.indexOf(s)>=0?' on':'')+'" data-pl="fs" data-v="'+esc(s)+'" type="button">'+esc(s)+'</button>';}).join('')+'</div>';
+  h+='<label for="paddr">地址</label><input id="paddr" value="'+esc(F.address)+'" placeholder="選填">';
+  h+='<label for="pphone">電話</label><input id="pphone" inputmode="tel" value="'+esc(F.phone)+'" placeholder="選填">';
+  h+='<label for="pnote">備註</label><input id="pnote" value="'+esc(F.note)+'" placeholder="選填，例：老鼠工程一起收尾">';
+  h+='<p class="warnbox" id="pwarn" hidden></p><p class="err" id="perr" hidden></p>';
+  h+='<button class="go" data-pl="save" type="button">排進日曆</button><button class="btn b-back" data-pl="cancel" type="button">取消</button></div>';
+  return h;
+}
+function plWarn(){
+  var F=PL.form, w=$('pwarn'); if(!F||!w) return;
+  var d=PL.data[plYm()], msg='';
+  if(F.date&&F.time&&F.hours!==24&&/:/.test(F.time)&&F.workers.length){
+    var s=plMin(F.time), e=s+F.hours*60;
+    plBooked(d).forEach(function(x){ if(x.d!==F.date) return; var xs=plMin(x.t); if(xs==null) return; var xe=plEnd(x.t); if(xe==null) xe=xs+60;
+      var who=F.workers.filter(function(n){return x.who.indexOf(n)>=0;}); if(!who.length) return;
+      if(xs<e&&s<xe) msg+='⚠ '+who.join('、')+' 這個時段已經有「'+x.name+'」（'+x.t+'）\n';
+      else if(Math.abs(xs-e)<30||Math.abs(s-xe)<30) msg+='⚠ 跟「'+x.name+'」（'+x.t+'）接太緊，留一點車程時間\n'; });
+  }
+  w.textContent=msg.trim(); w.hidden=!msg;
+}
+function plFormAfter(){ plWarn(); var c=document.querySelector('.pcard.act'); if(c&&PL.form&&PL.form.scroll){ PL.form.scroll=false; c.scrollIntoView({block:'start'}); } }
+function plKeep(){ var F=PL.form; if(!F) return; if($('paddr'))F.address=$('paddr').value; if($('pphone'))F.phone=$('pphone').value; if($('pnote'))F.note=$('pnote').value; }
+function plSave(btn,force){
+  plKeep(); var F=PL.form, it=plFind(F.k), er=$('perr');
+  var miss=!F.workers.length?'請選誰去':!F.date?'請選哪一天':(F.hours!==24&&!F.time)?'請選幾點開始':!F.services.length?'請選做什麼':'';
+  if(miss){ er.textContent=miss; er.hidden=false; return; }
+  er.hidden=true; btn.disabled=true; btn.textContent='排程中…';
+  var o={ym:plYm(),row:it.row||0,tpl:it.tpl||0,book:it.book||'',bookS:it.bookS||0,name:it.name,store:'',date:F.date,time:F.hours===24?'整天':F.time,hours:F.hours,
+    workers:F.workers,services:F.services,address:F.address,phone:F.phone,note:F.note,force:!!force};
+  google.script.run.withSuccessHandler(function(r){
+    if(r&&r.conflict){ btn.disabled=false; btn.textContent='排進日曆';
+      $('pwarn').textContent='⚠ 日曆上同一個人這時段已經有：\n'+r.conflict.join('\n'); $('pwarn').hidden=false;
+      var b2=document.createElement('button'); b2.className='go alt'; b2.type='button'; b2.dataset.pl='force'; b2.textContent='知道了，還是要排'; btn.parentNode.insertBefore(b2,btn.nextSibling); return; }
+    var nm=it.name.replace(/（第\d+次）/,'').trim();
+    PL.form=null; PL.msg='✓ 已儲存：'+plMD(F.date)+' '+(F.hours===24?'整天':F.time)+' '+F.workers.join('、')+' '+nm+'（已排進日曆、寫進工作安排表）';
+    delete PL.data[plYm()]; try{localStorage.removeItem(plKey(plYm()));}catch(e){}
+    done({store:nm,contact:guessContact(nm),address:F.address,phone:F.phone,services:F.services,caseNo:''},r);
+    var ag=$('again'); if(ag){ ag.textContent='回本月排班'; ag.onclick=function(){ renderPlan(); window.scrollTo(0,0); }; }
+    plLoad(plYm(),true); if(typeof load==='function'){ try{ google.script.run.withSuccessHandler(function(x){ D=x; try{localStorage.setItem(CK,JSON.stringify(x));}catch(e){} }).getStaffData(PIN); }catch(e){} }
+  }).withFailureHandler(function(e){ btn.disabled=false; btn.textContent='排進日曆'; er.textContent=(e&&e.message)||'沒排成功，再按一次'; er.hidden=false; }).staffPlanBook(PIN,o);
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-pl]'); if(!b||TAB!=='plan') return;
+  var a=b.dataset.pl, v=b.dataset.v, F=PL.form;
+  if(a!=='save'&&a!=='force') plKeep();
+  if(a==='mon'){ PL.ym=v==='0'?todayTW().slice(0,7):ymAdd(plYm(),+v); PL.form=null; PL.msg=''; PL.open={}; renderPlan(); window.scrollTo(0,0); return; }
+  if(a==='kind'){ PL.kind=v; renderPlan(); return; }
+  if(a==='retry'){ delete PL.data[plYm()]; renderPlan(); return; }
+  if(a==='prev'){ PL.showPrev=!PL.showPrev; renderPlan(); return; }
+  if(a==='open'){ if(F&&F.k===v) return; PL.open[v]=!PL.open[v]; renderPlan(); return; }
+  if(a==='form'){ var it=plFind(v); PL.msg=''; PL.form=plStart(it,PL.data[plYm()]); PL.form.k=v; PL.form.scroll=true; renderPlan(); return; }
+  if(a==='cancel'){ PL.form=null; renderPlan(); return; }
+  if(a==='fw'&&F){ tog(F.workers,v); renderPlan(); return; }
+  if(a==='fd'&&F){ F.date=v; renderPlan(); return; }
+  if(a==='ft'&&F){ F.time=v; renderPlan(); return; }
+  if(a==='fh'&&F){ F.hours=+v; renderPlan(); return; }
+  if(a==='fs'&&F){ tog(F.services,v); renderPlan(); return; }
+  if(a==='save'&&F){ plSave(b,false); return; }
+  if(a==='force'&&F){ b.disabled=true; b.textContent='排程中…'; plSave(document.querySelector('[data-pl="save"]'),true); return; }
+  if(a==='owner'){ PL.ownerAsk=true; renderPlan(); setTimeout(function(){ if($('opin')) $('opin').focus(); },50); return; }
+  if(a==='ownergo'){ var np=($('opin').value||'').trim(), old=PIN; if(!np) return; b.disabled=true; b.textContent='確認中…';
+    google.script.run.withSuccessHandler(function(r){ if(!r.owner){ b.disabled=false; b.textContent='進入老闆模式'; $('operr').textContent='這不是老闆密碼'; $('operr').hidden=false; return; }
+        PIN=np; try{ localStorage.setItem('dawnPin',PIN); }catch(x){} PL.ownerAsk=false; PL.data={}; PL.data[r.ym]=r; try{localStorage.setItem(plKey(r.ym),JSON.stringify(r));}catch(x){} renderPlan(); })
+      .withFailureHandler(function(x){ PIN=old; b.disabled=false; b.textContent='進入老闆模式'; $('operr').textContent=(x&&x.message)||'密碼不對'; $('operr').hidden=false; }).staffPlan(np,plYm());
+    return; }
+});
+
+if(PIN) plLoad(plYm());
+
 load();
 /* 12/14 購入藥劑：買藥登記批號、效期、數量 → 出單登錄表「購藥紀錄」＝庫存。先用手機上次的資料畫，背景讀最新 */
 var ST=null,BUY={date:'',vendor:'',pay:'',unit:'ml',all:false,ok:''};
