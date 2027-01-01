@@ -661,13 +661,13 @@ function plSave(btn,force){
   var miss=!F.workers.length?'請選誰去':!F.date?'請選哪一天':(F.hours!==24&&!F.time)?'請選幾點開始':!F.services.length?'請選做什麼':'';
   if(miss){ er.textContent=miss; er.hidden=false; return; }
   er.hidden=true; btn.disabled=true; btn.textContent='排程中…';
-  var o={ym:plYm(),row:it.row||0,tpl:it.tpl||0,book:it.book||'',bookS:it.bookS||0,name:it.name,store:it.store||'',date:F.date,time:F.hours===24?'整天':F.time,hours:F.hours,
+  var o={ym:plYm(),row:it.row||0,tpl:it.tpl||0,book:it.book||'',bookS:it.bookS||0,name:it.name,store:'',date:F.date,time:F.hours===24?'整天':F.time,hours:F.hours,
     workers:F.workers,services:F.services,address:F.address,phone:F.phone,note:F.note,force:!!force};
   google.script.run.withSuccessHandler(function(r){
     if(r&&r.conflict){ btn.disabled=false; btn.textContent='排進日曆';
       $('pwarn').textContent='⚠ 日曆上同一個人這時段已經有：\n'+r.conflict.join('\n'); $('pwarn').hidden=false;
       var b2=document.createElement('button'); b2.className='go alt'; b2.type='button'; b2.dataset.pl='force'; b2.textContent='知道了，還是要排'; btn.parentNode.insertBefore(b2,btn.nextSibling); return; }
-    var nm=(it.store||it.name).replace(/（第\d+次）/,'');
+    var nm=it.name.replace(/（第\d+次）/,'').trim();
     PL.form=null; PL.msg='✓ 已儲存：'+plMD(F.date)+' '+(F.hours===24?'整天':F.time)+' '+F.workers.join('、')+' '+nm+'（已排進日曆、寫進工作安排表）';
     delete PL.data[plYm()]; try{localStorage.removeItem(plKey(plYm()));}catch(e){}
     done({store:nm,contact:guessContact(nm),address:F.address,phone:F.phone,services:F.services,caseNo:''},r);
