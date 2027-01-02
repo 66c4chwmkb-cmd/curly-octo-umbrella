@@ -71,6 +71,7 @@ select.in{width:100%;font:inherit;padding:12px;border:2px solid var(--line);bord
 .pchip{min-height:44px;padding:6px 14px;border-radius:22px;border:2px solid var(--line);background:var(--card);font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
 .pchip.on{background:var(--orange);border-color:var(--orange);color:#fff}.pchip.sm{min-height:40px;padding:4px 11px;font-size:.92rem}
 .pkinds .pchip.on{background:var(--teal);border-color:var(--teal)}
+.pquick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}.pquick button{min-height:48px;border:2px solid var(--teal);background:var(--card);color:var(--teal);border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
 .psum{display:flex;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.95rem}.psum b{font-size:1.1rem}.psum .late{color:#B3261E}
 .psec{margin:6px 0 -8px;font-size:1.05rem}
 .parea{font-weight:900;color:var(--teal);margin:4px 0 -10px;display:flex;justify-content:space-between}.parea small{color:var(--muted);font-weight:500}
@@ -308,7 +309,7 @@ function render(){
   h+='<button class="opt'+(S.storeIdx==='new'?' sel':'')+'" data-k="storeIdx" data-v="new">＋ 其他店家</button></div>';
   if(S.storeIdx!==null){
     h+='<label for="store">店名（可以改）</label><input id="store"><label for="contact">客人稱呼（例：魏小姐，通知會寫）</label><input id="contact" placeholder="姓＋先生／小姐"><label for="address">地址（通知會寫完整地址）</label><input id="address"><label for="phone">電話</label><input id="phone" type="tel"><label for="scat">分類</label><select id="scat" style="width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)"><option value="">（未分類）</option>'+cats.map(function(c){return '<option>'+esc(c)+'</option>';}).join('')+'</select>'+
-       (S.storeIdx!=='new'&&!isQ()?'<button class="rm" id="rmStore" type="button">這家不做了，從清單移除</button>':'')+'<label class="check" style="margin-top:8px"><input type="checkbox" id="saveStore"'+(S.storeIdx==='new'||(isQ()&&D.quotes[Number(S.storeIdx.slice(1))].monthly>0)?' checked':'')+'>'+(S.storeIdx==='new'||isQ()?'加入固定店家清單'+(isQ()?'（每月都要做的才勾）':''):'把修改存回固定店家清單')+'</label>';
+       (S.storeIdx!=='new'&&!isQ()?'<button class="rm" id="rmStore" type="button">這家不做了，從清單移除</button>':'')+'<label class="check" style="margin-top:8px"><input type="checkbox" id="saveStore"'+((S.storeIdx==='new'&&S.services.join()!=='場勘')||(isQ()&&D.quotes[Number(S.storeIdx.slice(1))].monthly>0)?' checked':'')+'>'+(S.storeIdx==='new'||isQ()?'加入固定店家清單'+(isQ()?'（每月都要做的才勾）':''):'把修改存回固定店家清單')+'</label>';
   }
   h+='</section>';
   h+='<section><h2><i>3</i>做什麼<small style="font-weight:500;color:var(--muted)">（可複選）</small></h2><div class="grid g3">';
@@ -553,6 +554,7 @@ function renderPlan(){
   var booked=plBooked(d).filter(function(x){ return plOkKind(x.kind); });
   var clash=booked.filter(function(x){return x.clash;}).length, late=pend.filter(function(it){return plDueCls(it,today)==='late';}).length;
   h+='<div class="psum"><span>還沒排 <b>'+pend.length+'</b></span><span>已排 <b>'+booked.length+'</b></span>'+(late?'<span class="late">逾期 <b>'+late+'</b></span>':'')+(clash?'<span class="late">撞時段 <b>'+clash/2+'</b></span>':'')+'</div>';
+  h+='<div class="pquick"><button data-pl="quick" data-v="場勘" type="button">＋ 排場勘</button><button data-pl="quick" data-v="採購材料" type="button">＋ 排採購</button></div>';
   if(d.estimated) h+='<p class="note">這個月工作安排表還沒建，下面是照每月週期的預估，排了就會記進表裡。</p>';
   // 還沒排
   h+='<h3 class="psec">還沒排的'+(pend.length?'（同一區的排在一起，可以排同一天）':'')+'</h3>';
@@ -681,6 +683,7 @@ document.addEventListener('click',function(e){
   if(a!=='save'&&a!=='force') plKeep();
   if(a==='mon'){ PL.ym=v==='0'?todayTW().slice(0,7):ymAdd(plYm(),+v); PL.form=null; PL.msg=''; PL.open={}; renderPlan(); window.scrollTo(0,0); return; }
   if(a==='kind'){ PL.kind=v; renderPlan(); return; }
+  if(a==='quick'){ TAB='new'; try{localStorage.setItem('dawnTab',TAB);}catch(x){} S={workers:[],storeIdx:v==='場勘'?'new':null,caseIdx:null,services:[v],dates:[],times:[],hours:v==='場勘'?1:2,meds:[]}; show(); window.scrollTo(0,0); return; }
   if(a==='retry'){ delete PL.data[plYm()]; renderPlan(); return; }
   if(a==='prev'){ PL.showPrev=!PL.showPrev; renderPlan(); return; }
   if(a==='open'){ if(F&&F.k===v) return; PL.open[v]=!PL.open[v]; renderPlan(); return; }
