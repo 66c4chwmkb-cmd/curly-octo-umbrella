@@ -602,7 +602,11 @@ function plHol(ds){ return PL_HOL[ds]||PL_HOL[ds.slice(5)]||''; }
 function plShort(n){ var t=String(n||'').replace(/^(個人|慶旺)[-－]?/,'').replace(/[（(][^）)]*[）)]/g,'').replace(/^\d+/,'').replace(/\s+/g,'').replace(/(店|餐廳|花生行|有限公司)$/,'').trim(); return (t||String(n||'')).slice(0,6); }
 function plGrid(d,ym){
   var y=+ym.slice(0,4), m=+ym.slice(5,7), days=new Date(Date.UTC(y,m,0)).getUTCDate(), by={}, full={};
-  plBooked(d).filter(function(x){ return plOkKind(x.kind)&&x.d&&x.d.slice(0,7)===ym; }).forEach(function(x){
+  var bk=plBooked(d).filter(function(x){ return plOkKind(x.kind)&&x.d&&x.d.slice(0,7)===ym; });
+  // 日曆跟工作安排表同一筆（同天、店名前兩字一樣、時間落在表上那段）只算一次
+  bk=bk.filter(function(x){ if(!x.cal) return true; var xs=plMin(x.t); return !bk.some(function(y){ if(y.cal||y.d!==x.d||plShort(y.name).slice(0,2)!==plShort(x.name).slice(0,2)) return false;
+    var ys=plMin(y.t), ye=plEnd(y.t); if(xs==null||ys==null) return true; if(ye==null) ye=ys+60; return xs>=ys&&xs<ye; }); });
+  bk.forEach(function(x){
     var k=+x.d.slice(8,10), sn=plShort(x.name); by[k]=by[k]||[]; full[k]=full[k]||[];
     if(by[k].indexOf(sn)<0) by[k].push(sn); full[k].push(x); });
   var off=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7, weeks=Math.ceil((off+days)/7), n=0;
