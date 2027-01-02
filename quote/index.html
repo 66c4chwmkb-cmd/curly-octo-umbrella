@@ -172,7 +172,54 @@ textarea.note{resize:none;min-height:3.4em;line-height:1.5;overflow:hidden;font-
 .confirm{background:var(--warnbg);border-radius:10px;padding:8px 10px;font-size:.9rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .saving{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.9rem}
 </style>
-</head><body>
+<style id="skin-a">
+/* 曙光報價單：小黑 A 版定稿（2027/1/2），加在原本樣式後面，只改外觀 */
+:root{--display:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+@media not (prefers-color-scheme:dark){:root:not([data-theme="dark"]){--bg:#F1F4F7;--ink:#13283F;--muted:#5B6B7B;--line:#DDE4EA;--teal:#0F2A48;--teal2:#15817F;--orange:#EE6A24;--gold:#F79A2E;--chip:#EEF2F6;--chipon:#0F2A48;--shadow:0 4px 16px rgba(15,42,72,.08)}}
+:root[data-theme="light"]{--bg:#F1F4F7;--ink:#13283F;--muted:#5B6B7B;--line:#DDE4EA;--teal:#0F2A48;--teal2:#15817F;--orange:#EE6A24;--gold:#F79A2E;--chip:#EEF2F6;--chipon:#0F2A48;--shadow:0 4px 16px rgba(15,42,72,.08)}
+body{font-size:17px}
+.top{position:sticky;overflow:hidden;border-bottom:0;background:linear-gradient(135deg,#0B1F38 0%,#12365A 70%,#0B1F38 100%);box-shadow:0 4px 16px rgba(11,31,56,.25)}
+.top::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-18px;height:30px;border-radius:50%;border-top:5px solid var(--orange);box-shadow:0 -5px 0 #15817F;pointer-events:none}
+body::before{background:#0B1F38}
+.top .wrap{padding-block:12px 18px}
+.brand{display:flex;flex-direction:column;justify-content:center;position:relative;padding-left:58px;min-height:50px;color:#fff;font-weight:900;font-size:1.55rem;letter-spacing:.12em;line-height:1.1}
+.brand::before{content:"";position:absolute;left:0;top:50%;width:50px;height:50px;margin-top:-25px;border-radius:50%;background:#fff url(../assets/eagle-badge.webp) center/cover no-repeat;box-shadow:0 0 0 2px var(--orange)}
+.brand small{display:block;margin:3px 0 0;color:#C9D6E3;font-size:.74rem;letter-spacing:.04em;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.top .iconbtn{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.55);color:#fff;border-radius:12px;padding:9px 12px;font-size:.92rem;font-weight:700}
+.tpl{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}.tpl[aria-pressed="true"]{background:#fff;color:#0F2A48}
+main.wrap{gap:20px}
+.sh{align-items:center;gap:0}
+.sh .n{display:grid;place-items:center;width:40px;height:40px;border-radius:12px 0 0 12px;background:#0F2A48;color:var(--gold);font-size:1.15rem}
+.sh h2{height:40px;line-height:40px;padding:0 18px 0 6px;border-radius:0 12px 12px 0;background:#0F2A48;color:#fff;font-weight:900;font-size:1.15rem;letter-spacing:.06em}
+.sh .hint,.sh .hrow2{margin-left:auto}
+.card{border:0;border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.field label{display:inline-block;align-self:flex-start;font-size:.9rem;font-weight:700;color:#0F2A48;background:#EEF2F6;border-radius:8px;padding:2px 10px}
+.inp{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:12px 14px;min-height:50px;font-size:17px}
+.inp:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(238,106,36,.12)}
+.cat{font-size:.9rem;font-weight:900;color:#0F2A48;letter-spacing:.04em;margin:8px 0 -2px;display:flex;align-items:center;gap:8px}
+.cat::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--orange)}
+.cat::after{content:"";flex:1;height:1px;background:var(--line)}
+.svc{gap:10px}
+.sbtn{border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:74px;box-shadow:var(--shadow)}
+.sbtn b{font-size:1rem}
+.sbtn span{font-size:.88rem;color:#15817F;font-weight:700}
+.sbtn span.todo{color:#C2510F}
+.sbtn.custom{border:1.5px dashed #B8C6D3;box-shadow:none;background:transparent}
+.ln{border:0;border-radius:16px;box-shadow:var(--shadow)}
+.ln.monthly{border-left:5px solid var(--gold)}
+.step,.price{border-radius:10px}
+.chip{border-radius:999px;padding:8px 14px;font-size:.95rem}
+.chip[aria-pressed="true"]{background:#0F2A48}
+.bar{border-top:0;box-shadow:0 -8px 24px rgba(15,42,72,.14)}
+.tot .lab{font-size:.85rem}
+.tot .big{font-size:1.75rem;color:var(--orange)}
+.go{border-radius:14px;padding:15px 22px;font-size:1.12rem;font-weight:900;letter-spacing:.06em;background:linear-gradient(135deg,var(--gold),var(--orange));box-shadow:0 8px 20px rgba(238,106,36,.3)}
+.go:disabled{opacity:1;background:#C4CDD6;box-shadow:none;color:#fff}
+.panel{border-radius:22px 22px 0 0}
+.panel .iconbtn{border-radius:12px;padding:8px 14px;font-weight:700}
+.btn{border-radius:12px;padding:14px}
+.hrow,.hcard,.stat{border:0;border-radius:14px;box-shadow:var(--shadow)}
+</style></head><body>
 <div class="top">
   <div class="wrap">
     <div class="toprow">
