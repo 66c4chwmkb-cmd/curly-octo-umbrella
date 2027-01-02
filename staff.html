@@ -72,6 +72,10 @@ select.in{width:100%;font:inherit;padding:12px;border:2px solid var(--line);bord
 .pchip.on{background:var(--orange);border-color:var(--orange);color:#fff}.pchip.sm{min-height:40px;padding:4px 11px;font-size:.92rem}
 .pkinds .pchip.on{background:var(--teal);border-color:var(--teal)}
 .pquick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}.pquick button{min-height:48px;border:2px solid var(--teal);background:var(--card);color:var(--teal);border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
+.pgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}.pgw{text-align:center;font-size:.8rem;font-weight:700;padding:2px 0}.pgw.r{color:#C62828}
+.pgc{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;min-height:58px;text-align:left;border:1px solid var(--line);border-radius:7px;background:var(--card);padding:2px 3px;font:inherit;font-size:.72rem;line-height:1.25;color:var(--ink);cursor:pointer;overflow:hidden;word-break:break-all}.pgc b{display:block;font-size:.9rem}.pgc i{display:block;font-style:normal;margin-top:1px}.pgc u{display:block;text-decoration:none;color:var(--muted);font-size:.68rem}.pgc em{display:block;font-style:normal;color:#C62828;font-size:.62rem;font-weight:700;line-height:1.15}
+.pgc.red{background:#FFF3F1}.pgc.red b{color:#C62828}.pgc.on{outline:2px solid var(--teal)}
+.pgd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}.pgd>b{display:block;margin-bottom:4px}.pgd div{padding:4px 0;border-top:1px solid var(--line)}.pgd small{display:block;color:var(--muted)}.pgd .e{color:var(--muted)}
 .psum{display:flex;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.95rem}.psum b{font-size:1.1rem}.psum .late{color:#B3261E}
 .psec{margin:6px 0 -8px;font-size:1.05rem}
 .parea{font-weight:900;color:var(--teal);margin:4px 0 -10px;display:flex;justify-content:space-between}.parea small{color:var(--muted);font-weight:500}
@@ -475,7 +479,7 @@ function submit(){
     store:$('store')?$('store').value:'',contact:$('contact')?$('contact').value:'',address:$('address')?$('address').value:'',phone:$('phone')?$('phone').value:'',note:$('note').value,
     saveStore:$('saveStore')?$('saveStore').checked:false,cat:$('scat')?$('scat').value:'',customName:$('cname')?$('cname').value:'',customEmail:$('cmail')?$('cmail').value:'',
     caseNo:S.caseIdx!==null&&D.cases&&D.cases[Number(S.caseIdx)]?D.cases[Number(S.caseIdx)].no:'',meds:S.meds,saveMeds:$('saveMeds')?$('saveMeds').checked:false,storeRow:S.storeIdx!=='new'&&S.storeIdx!==null&&!isQ()?D.stores[Number(S.storeIdx)].row:0};
-  if(buyOnly()&&S.storeIdx===null){var bw=$('buywhat')?$('buywhat').value.trim():'',bf=$('buyfor')?$('buyfor').value.trim():'';f.note=[bw?'買：'+bw:'',bf?'給：'+bf:'',f.note.trim()].filter(Boolean).join('；');if(!f.store.trim()&&bf)f.store=bf;}
+  if(buyOnly()&&S.storeIdx===null){var bw=$('buywhat')?$('buywhat').value.trim():'',bf=$('buyfor')?$('buyfor').value.trim():'';var where=f.store.trim();f.note=[bw?'買：'+bw:'',where?'去哪買：'+where:'',f.note.trim()].filter(Boolean).join('；');f.store=bf;}
   var survey=f.services.indexOf('場勘')>=0&&S.storeIdx===null; if(survey&&!f.store.trim()) f.note='地點待補'+(f.note.trim()?'；'+f.note:'');
   var onlySales=survey||f.services.indexOf('跑業務')>=0||(f.services.length===1&&f.services[0]==='採購材料');
   var miss=!f.workers.length?'請選誰去':(f.workers.indexOf('外派')>=0&&!f.customName.trim())?'請填外派人員名字':(!f.store.trim()&&!onlySales)?'請選店家（場勘、跑業務、採購可不選）':!f.services.length?'請選要做什麼':!f.dates.length?'請選日期':!f.times.length?'請選幾點開始':f.dates.length*f.times.length>20?'一次最多排 20 筆':medsMissing();
@@ -551,6 +555,7 @@ function renderPlan(){
   if(!d||d._none){ h+='<p class="loading">讀取中…</p>'; $('app').innerHTML=h+plOwnerBox(d); return; }
   if(d._err&&!d.items){ h+='<p class="err">'+esc(d._err)+'</p><button class="btn b-back" data-pl="retry" type="button">再試一次</button>'; $('app').innerHTML=h; return; }
   if(d._loading||d._old) h+='<p class="note" style="text-align:center">更新最新資料中…（可以先看）</p>';
+  if(ym<t0){ h+=plGrid(d,ym)+plOwnerBox(d); $('app').innerHTML=h; return; }   // 過去月份：月曆格，只看幾號＋店名
   var today=d.today||todayTW(), pend=[], groups={}, order=[];
   (d.items||[]).forEach(function(it,i){ if(it.date||it.done||!plOkKind(it.kind)) return; it._i=i; pend.push(it); });
   pend.sort(function(a,b){ return (a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:0; });
@@ -588,6 +593,32 @@ function renderPlan(){
   h+=plOwnerBox(d);
   $('app').innerHTML=h;
   if(PL.form) plFormAfter();
+}
+/* 過去月份月曆格（1/2 老闆選 A）：週一到週日，週末與國定假日紅底，格子只放店名簡稱；點格子下面看當天完整店名 */
+var PL_HOL={'01-01':'元旦','02-28':'和平紀念日','04-04':'兒童節','05-01':'勞動節','09-28':'教師節','10-10':'國慶日','10-25':'光復節','12-25':'行憲紀念日',
+  '2026-02-16':'除夕','2026-02-17':'春節','2026-02-18':'春節','2026-02-19':'春節','2026-04-05':'清明節','2026-06-19':'端午節','2026-09-25':'中秋節',
+  '2027-02-05':'除夕','2027-02-06':'春節','2027-02-07':'春節','2027-02-08':'春節','2027-04-05':'清明節','2027-06-09':'端午節','2027-09-15':'中秋節'};
+function plHol(ds){ return PL_HOL[ds]||PL_HOL[ds.slice(5)]||''; }
+function plShort(n){ var t=String(n||'').replace(/^(個人|慶旺)[-－]?/,'').replace(/[（(][^）)]*[）)]/g,'').replace(/^\d+/,'').replace(/\s+/g,'').replace(/(店|餐廳|花生行|有限公司)$/,'').trim(); return (t||String(n||'')).slice(0,6); }
+function plGrid(d,ym){
+  var y=+ym.slice(0,4), m=+ym.slice(5,7), days=new Date(Date.UTC(y,m,0)).getUTCDate(), by={}, full={};
+  plBooked(d).filter(function(x){ return plOkKind(x.kind)&&x.d&&x.d.slice(0,7)===ym; }).forEach(function(x){
+    var k=+x.d.slice(8,10), sn=plShort(x.name); by[k]=by[k]||[]; full[k]=full[k]||[];
+    if(by[k].indexOf(sn)<0) by[k].push(sn); full[k].push(x); });
+  var off=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7, weeks=Math.ceil((off+days)/7), n=0;
+  for(var k in by) n+=by[k].length;
+  var h='<p class="note" style="margin:8px 2px">'+m+' 月共 '+weeks+' 週、'+n+' 家次・紅底＝週末和國定假日・點日期看完整店名</p><div class="pgrid">';
+  ['一','二','三','四','五','六','日'].forEach(function(w,i){ h+='<div class="pgw'+(i>4?' r':'')+'">'+w+'</div>'; });
+  for(var i=0;i<off;i++) h+='<div></div>';
+  for(var dd=1; dd<=days; dd++){
+    var ds=ym+'-'+('0'+dd).slice(-2), g=new Date(Date.UTC(y,m-1,dd)).getUTCDay(), hol=plHol(ds), red=g===0||g===6||hol, L=by[dd]||[];
+    h+='<button type="button" class="pgc'+(red?' red':'')+(PL.gday===dd?' on':'')+'" data-pl="gday" data-v="'+dd+'"><b>'+dd+'</b>'+(hol?'<em>'+esc(hol)+'</em>':'')+
+      L.slice(0,4).map(function(x){ return '<i>'+esc(x)+'</i>'; }).join('')+(L.length>4?'<u>＋'+(L.length-4)+' 家</u>':'')+'</button>';
+  }
+  h+='</div>';
+  if(PL.gday&&PL.gday<=days){ var gd=PL.gday, gds=ym+'-'+('0'+gd).slice(-2), F=full[gd]||[];
+    h+='<div class="pgd"><b>'+esc(plMD(gds))+(plHol(gds)?'・'+esc(plHol(gds)):'')+'</b>'+(F.length?F.map(function(x){ return '<div>'+esc(x.name)+plTag(x.kind)+'<small>'+esc([x.t,x.who].filter(Boolean).join('・'))+'</small></div>'; }).join(''):'<div class="e">這天沒有排工作</div>')+'</div>'; }
+  return h;
 }
 function plOwnerBox(d){
   if(d&&d.owner) return '';
@@ -685,8 +716,9 @@ document.addEventListener('click',function(e){
   var b=e.target.closest('[data-pl]'); if(!b||TAB!=='plan') return;
   var a=b.dataset.pl, v=b.dataset.v, F=PL.form;
   if(a!=='save'&&a!=='force') plKeep();
-  if(a==='mon'){ PL.ym=v==='0'?todayTW().slice(0,7):ymAdd(plYm(),+v); PL.form=null; PL.msg=''; PL.open={}; renderPlan(); window.scrollTo(0,0); return; }
+  if(a==='mon'){ PL.gday=0; PL.ym=v==='0'?todayTW().slice(0,7):ymAdd(plYm(),+v); PL.form=null; PL.msg=''; PL.open={}; renderPlan(); window.scrollTo(0,0); return; }
   if(a==='kind'){ PL.kind=v; renderPlan(); return; }
+  if(a==='gday'){ PL.gday=PL.gday===+v?0:+v; renderPlan(); var gd=document.querySelector('.pgd'); if(gd&&gd.scrollIntoView) gd.scrollIntoView({block:'nearest',behavior:'smooth'}); return; }
   if(a==='quick'){ TAB='new'; try{localStorage.setItem('dawnTab',TAB);}catch(x){} S={workers:[],storeIdx:null,caseIdx:null,services:[v],dates:[],times:[],hours:v==='場勘'?1:2,meds:[]}; show(); window.scrollTo(0,0); return; }
   if(a==='retry'){ delete PL.data[plYm()]; renderPlan(); return; }
   if(a==='prev'){ PL.showPrev=!PL.showPrev; renderPlan(); return; }
