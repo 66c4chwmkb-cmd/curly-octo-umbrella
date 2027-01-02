@@ -239,7 +239,7 @@ function medBox(){
     var tot=m.cc&&m.ratio?Math.round(m.cc*m.ratio/100)/10:0;
     h+='<div class="medrow"><div class="mn">'+(m.isNew?'新的藥':esc(m.name)+' <small>登記證號 '+esc(m.reg||'未填')+'</small>')+'<button class="mx" data-mx="'+i+'" type="button">移除</button></div>'+
       (m.isNew?'<div><label>藥名</label><input data-mi="'+i+'" data-f="name" value="'+esc(m.name)+'"></div><div><label>登記證號</label><input data-mi="'+i+'" data-f="reg" value="'+esc(m.reg)+'"></div>':'')+
-      '<div><label>用量 CC、g <span style="font-weight:400">（選填）</span></label><input type="number" inputmode="decimal" data-mi="'+i+'" data-f="cc" value="'+(m.cc||'')+'"></div>'+
+      '<div><label>'+(buyOnly()?'要買多少（ml、g、個）':'用量 CC、g')+' <span style="font-weight:400">（選填）</span></label><input type="number" inputmode="decimal" data-mi="'+i+'" data-f="cc" value="'+(m.cc||'')+'"></div>'+
       (buyOnly()?'</div>':'<div><label>稀釋幾倍</label><input type="number" inputmode="numeric" data-mi="'+i+'" data-f="ratio" value="'+(m.ratio||'')+'"></div>'+
       '<div class="tot" id="tot'+i+'">'+(tot?'稀釋後約 '+tot+' 公升':'')+'</div></div>');
   });
@@ -263,7 +263,7 @@ function renderMedLog(j){
     '<p class="err" id="err" hidden></p><button class="go" id="medSave">儲存紀錄</button>';
   $('app').innerHTML=h; renderMedLog.j=j;
 }
-function keepFields(){var k={};['store','contact','address','phone','note','cname','cmail','newsvc','scat'].forEach(function(id){var el=$(id);if(el)k[id]=el.value;});return k;}
+function keepFields(){var k={};['store','contact','address','phone','note','cname','cmail','newsvc','scat','buywhat','buyfor'].forEach(function(id){var el=$(id);if(el)k[id]=el.value;});return k;}
 function render(){
   var keep=keepFields(), h='';
   h+='<section><h2><i>1</i>誰去<small style="font-weight:500;color:var(--muted)">（可複選）</small></h2><div class="grid g3">';
@@ -271,7 +271,7 @@ function render(){
   h+='</div>';
   if(S.workers.indexOf('外派')>=0) h+='<label for="cname">外派人員名字</label><input id="cname"><label for="cmail">Email（選填，有填會邀請進他的日曆）</label><input id="cmail" type="email">';
   h+='</section>';
-  h+='<section><h2><i>2</i>哪一家<small style="font-weight:500;color:var(--muted)">（跑業務、採購可不選）</small></h2>';
+  h+='<section><h2><i>2</i>哪一家<small style="font-weight:500;color:var(--muted)">（場勘、跑業務、採購可不選）</small></h2>';
   if((D.cases||[]).length){
     h+='<label for="csel" style="margin-top:0">多次、多天、定期巡查的案子（有案號的先選這裡）</label><select id="csel" style="width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)"><option value="">— 不是案子，單次工作 —</option>';
     D.cases.forEach(function(c,i){h+='<option value="'+i+'"'+(S.caseIdx===String(i)?' selected':'')+'>'+esc(c.no)+'｜'+esc(c.name)+(c.beat?'｜'+esc(c.beat):'')+'｜已排 '+c.done+' 次</option>';});
@@ -316,6 +316,8 @@ function render(){
   var svcAll=D.services.concat(S.services.filter(function(x){return D.services.indexOf(x)<0;}));
   svcAll.forEach(function(s){h+='<button class="opt'+(S.services.indexOf(s)>=0?' sel':'')+'" data-t="services" data-v="'+esc(s)+'">'+esc(s)+'</button>';});
   h+='</div><div style="display:flex;gap:8px;margin-top:8px"><input id="newsvc" placeholder="其他工作，打字後按新增" style="flex:1"><button class="opt" id="addsvc" type="button" style="flex:0 0 80px">＋新增</button></div>';
+  if(buyOnly()&&S.storeIdx===null) h+='<div class="card" style="margin-top:10px"><b>採購：買什麼</b><small style="display:block;color:var(--muted)">都可以不填，直接排進日曆；只記「要買」，不扣庫存</small><label>要買什麼（點選、填數量）</label>'+medBox()+'<label for="store">去哪買</label><input id="store" placeholder="例：振宇五金、蝦皮"><label for="buyfor">給哪個案場（可不填）</label><input id="buyfor"></div>';
+  if(S.services.indexOf('場勘')>=0&&!bizOn()&&S.storeIdx===null) h+='<div class="card" style="margin-top:10px"><b>場勘：去哪裡</b><small style="display:block;color:var(--muted)">新地點不用先建檔；都可以不填，沒填日曆會寫「地點待補」</small><label for="store">地點或店名</label><input id="store"><label for="address">地址</label><input id="address"><label for="phone">電話</label><input id="phone" type="tel"></div>';
   if(bizOn()&&S.storeIdx===null) h+='<div class="card" style="margin-top:10px"><b>跑業務：去拜訪誰</b><small style="display:block;color:var(--muted)">都可以不填，直接排進日曆</small><label for="store">拜訪對象（公司、店名或人名）</label><input id="store"><label for="address">地址</label><input id="address"><label for="phone">電話</label><input id="phone" type="tel"></div>';
   h+='</section>';
   h+='<section><h2><i>4</i>哪幾天<small style="font-weight:500;color:var(--muted)">（可複選，每天各排一筆）</small></h2>'+calBox(function(ds){return S.dates.indexOf(ds)>=0;},'data-t="dates"')+picked(S.dates)+'</section>';
@@ -344,12 +346,12 @@ function render(){
     h+='<p class="note" style="margin:10px 0 0">自訂時間（24 小時制，選好按加入）</p>'+hhmm();
   }
   h+='</section>';
-  h+='<section><h2><i>7</i>'+(buyOnly()?'要買什麼':'用了什麼藥、材料')+'<small style="font-weight:500;color:var(--muted)">'+(buyOnly()?'（可不填，清單會記到「採購紀錄」）':'（可不填，做完到「已排的工作」補）')+'</small></h2>'+medBox()+'</section>';
+  if(!(buyOnly()&&S.storeIdx===null)) h+='<section><h2><i>7</i>'+(buyOnly()?'要買什麼':'用了什麼藥、材料')+'<small style="font-weight:500;color:var(--muted)">'+(buyOnly()?'（可不填，清單會記到「採購紀錄」）':'（可不填，做完到「已排的工作」補）')+'</small></h2>'+medBox()+'</section>';
   h+='<div><label for="note">備註（可不填）</label><input id="note"></div>';
   h+='<p class="err" id="err" hidden></p><button class="go" id="go">排進日曆</button>';
   $('app').innerHTML=h;
   var st=isQ()?D.quotes[Number(S.storeIdx.slice(1))]:S.storeIdx!==null&&S.storeIdx!=='new'?D.stores[Number(S.storeIdx)]:null;
-  if($('store')){ $('store').value=keep.store!=null&&S._sameStore?keep.store:(st?st.name:(S._caseName||'')); $('address').value=keep.address!=null&&S._sameStore?keep.address:(st?st.address:''); $('phone').value=keep.phone!=null&&S._sameStore?keep.phone:(st?st.phone:''); if($('scat'))$('scat').value=keep.scat!=null&&S._sameStore?keep.scat:(st&&st.cat?st.cat:''); }
+  if($('store')){ $('store').value=keep.store!=null&&S._sameStore?keep.store:(st?st.name:(S._caseName||'')); if($('address'))$('address').value=keep.address!=null&&S._sameStore?keep.address:(st?st.address:''); if($('phone'))$('phone').value=keep.phone!=null&&S._sameStore?keep.phone:(st?st.phone:''); if($('scat'))$('scat').value=keep.scat!=null&&S._sameStore?keep.scat:(st&&st.cat?st.cat:''); } ['buywhat','buyfor'].forEach(function(id){if($(id)&&keep[id]!=null)$(id).value=keep[id];});
   if($('contact')){ $('contact').value=keep.contact!=null&&S._sameStore?keep.contact:guessContact($('store').value); }
   if(keep.note) $('note').value=keep.note;
   else if(isQ()&&st&&!S._sameStore) $('note').value=('報價 '+st.no+'：'+st.summary).slice(0,190);
@@ -473,8 +475,10 @@ function submit(){
     store:$('store')?$('store').value:'',contact:$('contact')?$('contact').value:'',address:$('address')?$('address').value:'',phone:$('phone')?$('phone').value:'',note:$('note').value,
     saveStore:$('saveStore')?$('saveStore').checked:false,cat:$('scat')?$('scat').value:'',customName:$('cname')?$('cname').value:'',customEmail:$('cmail')?$('cmail').value:'',
     caseNo:S.caseIdx!==null&&D.cases&&D.cases[Number(S.caseIdx)]?D.cases[Number(S.caseIdx)].no:'',meds:S.meds,saveMeds:$('saveMeds')?$('saveMeds').checked:false,storeRow:S.storeIdx!=='new'&&S.storeIdx!==null&&!isQ()?D.stores[Number(S.storeIdx)].row:0};
-  var onlySales=f.services.indexOf('跑業務')>=0||(f.services.length===1&&f.services[0]==='採購材料');
-  var miss=!f.workers.length?'請選誰去':(f.workers.indexOf('外派')>=0&&!f.customName.trim())?'請填外派人員名字':(!f.store.trim()&&!onlySales)?'請選店家（跑業務、採購可不選）':!f.services.length?'請選要做什麼':!f.dates.length?'請選日期':!f.times.length?'請選幾點開始':f.dates.length*f.times.length>20?'一次最多排 20 筆':medsMissing();
+  if(buyOnly()&&S.storeIdx===null){var bw=$('buywhat')?$('buywhat').value.trim():'',bf=$('buyfor')?$('buyfor').value.trim():'';f.note=[bw?'買：'+bw:'',bf?'給：'+bf:'',f.note.trim()].filter(Boolean).join('；');if(!f.store.trim()&&bf)f.store=bf;}
+  var survey=f.services.indexOf('場勘')>=0&&S.storeIdx===null; if(survey&&!f.store.trim()) f.note='地點待補'+(f.note.trim()?'；'+f.note:'');
+  var onlySales=survey||f.services.indexOf('跑業務')>=0||(f.services.length===1&&f.services[0]==='採購材料');
+  var miss=!f.workers.length?'請選誰去':(f.workers.indexOf('外派')>=0&&!f.customName.trim())?'請填外派人員名字':(!f.store.trim()&&!onlySales)?'請選店家（場勘、跑業務、採購可不選）':!f.services.length?'請選要做什麼':!f.dates.length?'請選日期':!f.times.length?'請選幾點開始':f.dates.length*f.times.length>20?'一次最多排 20 筆':medsMissing();
   if(miss){err.textContent=miss;err.hidden=false;return;}
   var go=$('go');
   if(!onlySales&&!f.address.trim()&&!go.dataset.noaddr){go.dataset.noaddr='1';err.textContent='地址還沒填，通知客人會沒有地址。要補就填上面「地址」；不補再按一次就照樣排。';err.hidden=false;return;}
@@ -683,7 +687,7 @@ document.addEventListener('click',function(e){
   if(a!=='save'&&a!=='force') plKeep();
   if(a==='mon'){ PL.ym=v==='0'?todayTW().slice(0,7):ymAdd(plYm(),+v); PL.form=null; PL.msg=''; PL.open={}; renderPlan(); window.scrollTo(0,0); return; }
   if(a==='kind'){ PL.kind=v; renderPlan(); return; }
-  if(a==='quick'){ TAB='new'; try{localStorage.setItem('dawnTab',TAB);}catch(x){} S={workers:[],storeIdx:v==='場勘'?'new':null,caseIdx:null,services:[v],dates:[],times:[],hours:v==='場勘'?1:2,meds:[]}; show(); window.scrollTo(0,0); return; }
+  if(a==='quick'){ TAB='new'; try{localStorage.setItem('dawnTab',TAB);}catch(x){} S={workers:[],storeIdx:null,caseIdx:null,services:[v],dates:[],times:[],hours:v==='場勘'?1:2,meds:[]}; show(); window.scrollTo(0,0); return; }
   if(a==='retry'){ delete PL.data[plYm()]; renderPlan(); return; }
   if(a==='prev'){ PL.showPrev=!PL.showPrev; renderPlan(); return; }
   if(a==='open'){ if(F&&F.k===v) return; PL.open[v]=!PL.open[v]; renderPlan(); return; }
